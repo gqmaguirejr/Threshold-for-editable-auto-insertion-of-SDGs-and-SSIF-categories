@@ -1,0 +1,527 @@
+% There are two versions of this document that one can select:
+\newif\iflongversion
+% \longversiontrue  % Uncomment this for the LONG version
+\longversionfalse % Uncomment this for the SHORT version
+
+% Input file generators before \documentclass
+\input{lib/ext-eprint-dbx}
+% Emit local LDF shims before packages load
+\input{lib/datatool-ldf}
+
+\RequirePackage{comment}
+%\begin{comment}
+%Added the following to support accessibility as per the European Accessibility Act (EAA) and European Standard for Accessibility (EN 301 549)
+% Unfortunately, tagging is not compatible with lstlisting
+\DocumentMetadata{%tagging=on,
+    %tagging-setup={math/setup=mathml-SE},
+    pdfstandard=ua-2,
+    lang=en-US
+    }
+%\end{comment}
+
+\documentclass{article}
+% Load datatool and babel/polyglossia
+\usepackage{datatool}
+
+% include a variety of packages that are useful
+\input{lib/includes}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[swedish, main=english, provide+=*]{babel}
+\input{lib/defines}  % load some additional definitions to make writing more consistent
+
+% Set page size and margins
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+    \babelfont{rm}{TeX Gyre Termes}
+    \DeclareFontShape{TU}{TeXGyreTermes(0)}{md}{n}{<->sub * TeXGyreTermes(0)/m/n}{}
+    \DeclareFontShape{TU}{TeXGyreTermes(0)}{sb}{n}{<->ssub * TeXGyreTermes(0)/b/n}{}
+    \DeclareFontShape{TU}{TeXGyreTermes(0)}{sb}{it}{<->ssub * TeXGyreTermes(0)/b/it}{}
+  
+    %\setsansfont{TeX Gyre Heros}   %% Helvetica like font
+    \babelfont{sf}{TeX Gyre Heros}
+    %\setmonofont[Ligatures={NoCommon}, Numbers={Lining,Monospaced}]{TeX Gyre Cursor}  %% Courier like font
+    \babelfont{tt}{TeX Gyre Cursor}
+
+\babelprovide[import, onchar=ids fonts]{chinese}
+%\babelfont[chinese-simplified]{rm}{Noto Serif CJK SC}
+%\babelfont[chinese-simplified]{sf}{Noto Sans CJK SC}
+%\babelfont[chinese-simplified]{tt}{Noto Sans Mono CJK SC}
+
+%% Note that the FakeSmallCaps and FakeSlant are to address the fact that the CJK font does not have small caps or italics.
+% As there is no italics, fake this.
+\babelfont[chinese]{rm}[
+    Path=/usr/share/fonts/opentype/noto/,
+    Extension = .ttc,
+    UprightFont = NotoSerifCJK-Regular,
+    BoldFont = NotoSerifCJK-Bold,
+    SlantedFont = NotoSerifCJK-Regular,
+    SlantedFeatures = {FakeSlant=0.2},
+    ItalicFont = NotoSerifCJK-Regular,
+    ItalicFeatures = {FakeSlant=0.2},
+    BoldItalicFont = NotoSerifCJK-Bold,
+    BoldItalicFeatures = {FakeSlant=0.2},
+    BoldSlantedFont = NotoSerifCJK-Bold,
+    BoldSlantedFeatures = {FakeSlant=0.2},
+    SmallCapsFont = NotoSerifCJK-Regular,
+    SmallCapsFeatures = {FakeSmallCaps=1.2},
+]{notoserifcjksc}
+\babelfont[chinese]{sf}[
+    Path=/usr/share/fonts/opentype/noto/,
+    Extension = .ttc,
+    UprightFont = NotoSansCJK-Regular,
+    BoldFont = NotoSansCJK-Bold,
+    SlantedFont = NotoSansCJK-Regular,
+    SlantedFeatures = {FakeSlant=0.2},
+    SmallCapsFont = NotoSansCJK-Regular,
+    SmallCapsFeatures = {FakeSmallCaps=1.2},
+]{notosanscjksc}
+\babelfont[chinese]{tt}[
+    Path=/usr/share/fonts/opentype/noto/,
+    Extension = .ttc,
+    UprightFont = NotoSansCJK-Regular,
+    BoldFont = NotoSansCJK-Bold,
+]{notosansmonocjkhk}
+
+\babelprovide[import, onchar=ids fonts]{greek}
+\babelprovide[import, onchar=ids fonts]{russian}
+\babelfont[greek, russian]{rm}[
+    % Assuming the fonts are in a place TeX can find them,
+    Extension = .ttf,
+    UprightFont = NotoSerif-Regular,
+    BoldFont = NotoSerif-Bold,
+    ItalicFont = NotoSerif-Italic,
+    BoldItalicFont = NotoSerif-BoldItalic
+]{NotoSerifCustom} % Use a custom internal name  
+
+\babelfont[greek, russian]{sf}[
+    Extension = .ttf,
+    UprightFont = NotoSans-Regular,
+    BoldFont = NotoSans-Bold,
+    ItalicFont = NotoSans-Italic,
+    BoldItalicFont = NotoSans-BoldItalic
+]{NotoSansCustom}
+
+\usepackage{mathtools}
+\usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+% The [version=bold, FakeBold=1.2] is to avoid a warning about the lack of a bold font
+%\setmathfont{TeX Gyre Pagella Math}[version=bold, FakeBold=1.2] %% a font for math
+\setmathfont{STIX Two Math}[version=normal]
+
+\newfontfamily{\NotoSansFont}[Ligatures=TeX,
+    Extension = .ttf,
+    UprightFont = NotoSans-Regular,
+    BoldFont = NotoSans-Bold,
+    ItalicFont = NotoSans-Italic,
+    BoldItalicFont = NotoSans-BoldItalic
+    ]{NotoSansCustomA}
+
+\usepackage{newunicodechar}
+
+\newunicodechar{^^^^fffd}{\iffontchar\font`^^^^fffd ^^^^fffd\else{{\NotoSansFont ^^^^fffd}}\fi} % REPLACEMENT CHARACTER - �
+\newunicodechar{^^^^25a1}{\iffontchar\font`^^^^25a1 ^^^^25a1\else{{\NotoSansFont ^^^^25a1}}\fi} % WHITE SQUARE - □
+
+
+
+% Define the takeaway environment
+\newtcolorbox{takeaway}[1][]{
+  colback=orange!5!white,    % Background color (light orange)
+  colframe=orange!75!black,  % Border color
+  coltitle=white,            % Title text color
+  fonttitle=\bfseries,
+  sharp corners,
+  boxrule=0.5pt,
+  left=10pt,
+  right=10pt,
+  top=5pt,
+  bottom=5pt,
+  enhanced,
+  breakable,                 % Allows the box to span across pages
+  title={Key Observation\ifstrempty{#1}{}{: #1}}
+}
+
+\newtcolorbox{subtakeaway}[1][]{
+  colback=orange!5!white,    % Background color (light orange)
+  colframe=orange!75!black,  % Border color
+  coltitle=white,            % Title text color
+  fonttitle=\bfseries,
+  sharp corners,
+  boxrule=0.5pt,
+  left=10pt,
+  right=10pt,
+  top=5pt,
+  bottom=5pt,
+  enhanced,
+  breakable,                 % Allows the box to span across pages
+  title={Key Observation\ifstrempty{#1}{}{: #1}}
+}
+
+\newtcolorbox{casestudy}[1][]{
+  colback=blue!5!white,
+  colframe=blue!75!black,
+  title={\S\thesubsubsection\,Case Study\ifstrempty{#1}{}{: #1}},
+  fonttitle=\bfseries,
+  enhanced,
+  drop shadow
+}
+
+% Define the counter and format its printed representation (e.g., Section.Number) and ensure it resets at every \section
+\newcounter{casestudyCounter}[section]
+\renewcommand{\thecasestudyCounter}{\thesection.\arabic{casestudyCounter}}
+
+% 2. Update the tcolorbox definition using 'code={\refstepcounter{...}}' to step and print the counter safely
+\newtcolorbox{casestudySection}[1][]{
+  colback=blue!5!white,
+  colframe=blue!75!black,
+  code={\refstepcounter{casestudyCounter}},
+  title={\S\thesection\,Case Study \arabic{casestudyCounter}\ifstrempty{#1}{}{: #1}},
+  fonttitle=\bfseries,
+  enhanced,
+  drop shadow,
+  breakable=true
+}
+
+
+
+
+% 1. Define the counter
+\newcounter{reccount}
+% 2. Define the recommendation box
+\newtcolorbox{recommendation}[1][]{
+  colback=kth-lightblue!5!white,
+  colframe=kth-lightblue!75!black,
+  % The 'code' key increments the counter before the box is drawn
+  code={\refstepcounter{reccount}},
+  % The title now includes the counter value
+  title={Recommendation \thereccount\ifstrempty{#1}{}{: #1}}, % add optional argument
+  fonttitle=\bfseries,
+  enhanced,
+  drop shadow
+}
+
+\usepackage{fancyvrb,fvextra}
+\usepackage{csquotes}               %% Recommended by biblatex
+
+% Input centralized biblatex configuration
+\input{lib/biblatex-and-friends}
+
+\addbibresource{references.bib}
+
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,
+allcolors=blue,
+ plainpages=false,
+                        % PDF related options
+ unicode=true,          % Unicode encoded PDF strings
+ pdfencoding=auto,      % for unicode in 
+}
+
+
+
+
+\usepackage[acronym, style=super, section=section, toc=false, nonumberlist, nomain, nopostdot=true, notranslate]{glossaries-extra}
+
+% Libraries that should be included after hyperref
+\usepackage{doi}
+\usepackage{cleveref}
+% Define cleveref formatting
+\crefname{casestudyCounter}{Case Study}{Case Studies}
+\Crefname{casestudyCounter}{Case Study}{Case Studies}
+\crefname{reccount}{Recommendation}{Recommendations}
+\Crefname{reccount}{Recommendation}{Recommendations}
+
+\usepackage{metalogo}   % for \XeLaTeX and \LuaLaTeX logos
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}p{#1}}
+
+\lstdefinelanguage{BibTeX}{
+ basicstyle=\footnotesize\ttfamily,
+  keywordstyle=\color{blue}\bfseries,      % @InProceedings in Blue
+  keywordstyle=[2]\color{darkgray},       % author, title, etc. in Gray
+  stringstyle=\color{red},                 % "Values" in Red
+  commentstyle=\color{green!50!black},
+  showstringspaces=false,
+  breaklines=true,
+  postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},
+  keywords={%
+    @article,@book,@collectedbook,@conference,@electronic,@ieeetranbstctl,%
+    @inbook,@incollectedbook,@incollection,@injournal,@inproceedings,%
+    @manual,@mastersthesis,@misc,@patent,@periodical,@phdthesis,@preamble,%
+    @proceedings,@standard,@string,@techreport,@unpublished%
+  },
+  % Entry fields/keys (e.g., author, title)
+  keywords=[2]{%
+    address,author,booktitle,chapter,edition,editor,howpublished,institution,%
+    journal,key,month,note,number,organization,pages,publisher,school,%
+    series,title,type,volume,year%
+  },
+  comment=[l][\itshape]{@comment},
+  sensitive=false,
+  % String handling
+  morestring=[b]",      % Matches "double quotes"
+  % morestring=[s]{\{}{\}}  % The correct way to handle {balanced braces}
+  % FIX: use moredelim with a style argument and escaped braces
+  % moredelim=[s][\color{red}]{\{}{\}}
+}
+
+\newfontfamily\mystixmathfont{STIX Two Math}
+
+\newsavebox{\lstbreakbox}
+\sbox{\lstbreakbox}{\textcolor{red}{\ensuremath{\mystixmathfont ↪}}\space}
+
+%
+% The commands below are to configure JSON listings
+% 
+% format for JSON listings
+\colorlet{punct}{red!60!black}
+\definecolor{delim}{RGB}{20,105,176}
+\definecolor{numb}{RGB}{106, 109, 32}
+\definecolor{string}{RGB}{0, 0, 0}
+
+\lstdefinelanguage{json}{
+    numbers=none,
+    numberstyle=\small,
+    frame=none,
+    rulecolor=\color{black},
+    showspaces=false,
+    showtabs=false,
+    breaklines=true,
+    postbreak=\usebox{\lstbreakbox},
+    breakatwhitespace=true,
+    basicstyle=\ListingMono\small,
+    extendedchars=false,
+    upquote=true,
+    morestring=[b]",
+    stringstyle=\color{string},
+    literate=
+     *{0}{{{\color{numb}0}}}{1}
+      {1}{{{\color{numb}1}}}{1}
+      {2}{{{\color{numb}2}}}{1}
+      {3}{{{\color{numb}3}}}{1}
+      {4}{{{\color{numb}4}}}{1}
+      {5}{{{\color{numb}5}}}{1}
+      {6}{{{\color{numb}6}}}{1}
+      {7}{{{\color{numb}7}}}{1}
+      {8}{{{\color{numb}8}}}{1}
+      {9}{{{\color{numb}9}}}{1}
+      {:}{{{\color{punct}{:}}}}{1}
+      {,}{{{\color{punct}{,}}}}{1}
+      {\{}{{{\color{delim}{\{}}}}{1}
+      {\}}{{{\color{delim}{\}}}}}{1}
+%      {\[}{{{\color{delim}{\[}}}}{1}
+%      {\]}{{{\color{delim}{\]}}}}{1}
+      {’}{{\char13}}1,
+}
+
+\newcommand{\ssifcode}[1]{\num[group-digits=none]{#1}}
+
+
+\makeglossaries
+\input{lib/acronyms} 
+
+\newcommand{\dname}[1]{\textbf{#1}}
+\newcommand{\fname}[1]{\texttt{#1}}
+% for help in formatting ISBN by keeping the ISBN string together unless it would result in an Overfull box and to set the text using \urlstyle{tt}
+\newcommand{\formatISBN}[1]{\nolinkurl{#1}}
+
+
+% Check for placeholder references
+% Emit a prominent compiler warning and visual marker during the build if a placeholder survives
+% Preamble configuration for placeholder detection
+% 1. Intercept standard bibliography lists
+\AtEveryBibitem{%
+  \iffieldundef{placeholder}{}{%
+    \PackageWarning{biblatex}{Placeholder reference '\thefield{entrykey}' detected: \thefield{placeholder}}%
+    \textcolor{red}{\textbf{[\textsc{Unresolved Placeholder:} \thefield{placeholder}]}}\addperiod\space
+  }%
+}
+
+% 2. Intercept inline citations (including \fullcite and \footfullcite)
+\AtEveryCitekey{%
+  \iffieldundef{placeholder}{}{%
+    \textcolor{red}{\textbf{[\textsc{Unresolved Placeholder:} \thefield{placeholder}]}}\addperiod\space
+  }%
+}
+
+\title{Threshold for editable auto-insertion of SDGs and SSIF categories\\[0.2em]\smaller{}Cost-benefit analysis}
+\author{Gerald Q. Maguire Jr.}
+
+\begin{document}
+
+
+\maketitle
+\pagenumbering{roman}
+\setcounter{page}{1}
+\begin{abstract}
+This report concerns a cost-benefit analysis of editable auto-insertion of \glspl{SDG} and/or national subject category assignments for publications at \gls{KTH}. Costs are estimated in terms of expected additions/deletions and compared with author-assigned categories. Examples are taken from third-cycle theses from 2025 to 7 November 2026.
+
+
+\end{abstract}
+\clearpage
+\tableofcontents
+
+\glsresetall  % Any use of an acronym will be spelled out on first use
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\section{Introduction}
+\label{sec:intro}
+
+Previous studies have examined automating the selection of \glspl{SDG} and \gls{SSIF} categories. Performance in both cases is not high enough for full automation; thus, the author must be involved. This report examines the cost-benefit of inserting editable auto-insertions so the author can review, edit, delete, or replace the suggested values.
+
+\subsection{Document Objectives and Target Cohorts}
+\label{sec:intro_structure}
+
+
+
+
+\subsection{Terminology}
+\label{sec:Terminology}
+
+                                            
+
+
+\clearpage
+\section{To make editable auto-insertions or not}
+When a tool \textbf{auto-inserts} editable recommendations into a thesis draft (rather than acting as a blind final indexer or forcing manual entry from scratch), the statistical bar looks different from strict exact-set evaluation. Because the author reviews and can edit or remove entries before submission, \textbf{recall and top-$k$ inclusion matter much more than strict set-exactness}, provided noise is bounded enough that editing feels helpful rather than tedious.
+
+\subsection{Key Statistical Benchmarks for Editable Auto-Insertion}
+\begin{itemize}
+    \item \textbf{Recall and Top-$k$ Inclusion (Primary Gate):}
+    \begin{itemize}
+    \item \textbf{High recall ($\gtrsim \num{80}\text{--}\qty{90}{\percent}$ at the target level, or inclusion within the top $2\text{--}3$ ranked items):} If a true \gls{SDG} or \gls{SSIF} code is missing from the pre-populated list, the author has to look it up manually. Auto-inserting a small candidate set that \textit{contains} the author's intended code most of the time saves real effort.
+    \end{itemize}
+
+\item \textbf{Precision and False-Positive Ceiling (Editing Friction Gate):}
+    \begin{itemize}
+    \item \textbf{Moderate-to-high precision ($\gtrsim \num{65}\text{--}\qty{75}{\percent}$ after score/hierarchy gating):}
+        \begin{itemize}
+        \item In the previous \gls{SSIF} evaluation, unfiltered precision was suppressed partly because authors often record a single code while multi-label or sibling codes appear as extras. For \textit{editable} pre-fill, 1–2 plausible sibling or cross-referenced codes are low-cost to delete, whereas frequent cross-domain false positives (such as, unrelated branches or low-score \texttt{xxx99} noise) quickly erode the author's trust.
+        \end{itemize}
+    \end{itemize}
+
+\item \textbf{Confidence Calibration and Abstention Thresholds:}
+    \begin{itemize}
+    \item Rather than a single global $F_1$ cutoff, use \textbf{tiered confidence thresholds}:
+        \begin{itemize}
+        \item \textbf{High-confidence tier:} Auto-insert directly into the draft field.
+        \item \textbf{Mid-confidence / ambiguous tier:} Surface as an optional checkbox/comment rather than pre-filling, or require a parent/hierarchical consistency check first.
+        \item \textbf{Low-confidence / abstention tier:} Leave blank (`none`) rather than inserting low-score noise (such as scores $< \num{0.20}$ in SSIF classification).
+        \end{itemize}
+    \end{itemize}
+\end{itemize}
+
+
+
+\subsection{Practical Way to Quantify \enquote{Sufficient} using Available Data}
+\begin{enumerate}
+    \item \textbf{Measure \enquote{Edit Burden} (Expected Edits per Thesis):} Compute $\mathbb{E}[\text{deletions}] + \mathbb{E}[\text{additions}]$ per thesis—i.e., average \textbf{FP} (codes the author must remove) plus average \textbf{FN} (codes the author must add manually) --- across candidate confidence thresholds (\eg $\ge \num{0.20}$, $\ge \num{0.30}$, $\ge \num{0.50}$).
+
+
+    \item \textbf{Evaluate \enquote{Top-$k$ / Oracle Recall} Alongside Strict $F_1$:} Check how often at least one author-assigned code appears in the top $k$ suggestions (or after cross-reference/hierarchy gating), since that directly bounds how often an author has to search the taxonomy from scratch.
+
+
+    \item \textbf{Separate \enquote{Blank Is Fine} from \enquote{Wrong Is Costly}:} Compare abstaining (leaving the field empty for the author to pick) against inserting a false positive, weighting false positives higher if authors tend to accept \mbox{pre-filled} defaults uncritically.
+\end{enumerate}
+
+Approach: run a quick simulation or threshold sweep on your existing results; either start by testing edit-burden curves (expected deletions + additions per thesis) on the SSIF dataset or on the SDG classifier outputs?
+
+
+
+
+\clearpage
+
+\section{Limitations}
+\label{sec:limitations}
+
+
+Several methodological and corpus limitations bound the interpretation of these results:
+\begin{enumerate}
+  \item 
+  
+  \item 
+  
+  \item
+\end{enumerate}
+
+\clearpage
+
+\section{Conclusions}
+\label{sec:Conclusions}
+
+
+
+
+
+\clearpage
+\section{Recommendations}
+\label{sec:recommendations}
+This section presents recommendations based on observations from this study to improve the quality of national subject category assignment and quality control processes.
+
+\subsection{For Authors and Doctoral Candidates (How to assign SSIF categories)}
+
+\begin{recommendation}[aaaa]
+\label{rec:aaaa}
+
+\end{recommendation}
+\begin{takeaway}
+
+\end{takeaway}
+
+
+\subsection{For Tool Developers, Supervisors, and Evaluators (Verification \& Auditing)}
+
+\begin{recommendation}[bbbb]
+\label{rec:bbbb}
+
+\end{recommendation}
+
+\begin{takeaway}
+\end{takeaway}
+
+
+\subsection{For University Leadership, Libraries, Repositories, and Production (Infrastructure)}
+
+\begin{recommendation}[cccc]
+\label{rec:cccc}
+
+\end{recommendation}
+
+\begin{takeaway}
+
+\end{takeaway}
+
+
+
+\clearpage
+\phantomsection % Directs hyperref to anchor exactly here
+% Align the text expansion of the glossary entries
+\newglossarystyle{mylong}{%
+  \setglossarystyle{long}%
+  \renewenvironment{theglossary}%
+     {\begin{longtable}[l]{@{}p{\dimexpr 2cm-\tabcolsep}p{0.8\hsize}}}% <-- change the value here
+     {\end{longtable}}%
+ }
+
+\addcontentsline{toc}{section}{List of Acronyms and Abbreviations}
+
+\printglossary[style=mylong, type=\acronymtype, title={List of Acronyms and Abbreviations}]
+\clearpage
+\renewcommand{\bibname}{References}
+
+\printbibliography[heading=bibintoc, title={References}]      
+
+\clearpage
+\appendix
+
+\section{AAAA}
+\label{appendix:AAAA}
+
+
+
+
+\clearpage
+\section{Notes}
+\label{sec:notes}
+
+\end{document}
