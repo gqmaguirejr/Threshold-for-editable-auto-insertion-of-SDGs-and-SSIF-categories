@@ -367,7 +367,7 @@ This report concerns a cost-benefit analysis of editable auto-insertion of \glsp
 \section{Introduction}
 \label{sec:intro}
 
-Previous studies have examined automating the selection of \glspl{SDG} and \gls{SSIF} categories. Performance in both cases is not high enough for full automation; thus, the author must be involved. This report examines the cost-benefit of inserting editable auto-insertions so the author can review, edit, delete, or replace the suggested values.
+Previous studies have examined automating the selection of \glspl{SDG}~\cite{un2015transforming} and \gls{SSIF} categories~\cite{ssif2025}. Performance in both cases is not high enough for full automation; thus, the author must be involved. This report examines the cost-benefit of inserting editable auto-insertions so the author can review, edit, delete, or replace the suggested values.
 
 \subsection{Document Objectives and Target Cohorts}
 \label{sec:intro_structure}
@@ -415,7 +415,7 @@ When a tool \textbf{auto-inserts} editable recommendations into a thesis draft (
 
 \subsection{Practical Way to Quantify \enquote{Sufficient} using Available Data}
 \begin{enumerate}
-    \item \textbf{Measure \enquote{Edit Burden} (Expected Edits per Thesis):} Compute $\mathbb{E}[\text{deletions}] + \mathbb{E}[\text{additions}]$ per thesis—i.e., average \textbf{FP} (codes the author must remove) plus average \textbf{FN} (codes the author must add manually) --- across candidate confidence thresholds (\eg $\ge \num{0.20}$, $\ge \num{0.30}$, $\ge \num{0.50}$).
+    \item \textbf{Measure \enquote{Edit Burden} (Expected Edits per Thesis):} Compute $\mathbb{E}[\text{deletions}] + \mathbb{E}[\text{additions}]$ per thesis --- i.e., average \textbf{FP} (codes the author must remove) plus average \textbf{FN} (codes the author must add manually) --- across candidate confidence thresholds (\eg $\ge \num{0.20}$, $\ge \num{0.30}$, $\ge \num{0.50}$).
 
 
     \item \textbf{Evaluate \enquote{Top-$k$ / Oracle Recall} Alongside Strict $F_1$:} Check how often at least one author-assigned code appears in the top $k$ suggestions (or after cross-reference/hierarchy gating), since that directly bounds how often an author has to search the taxonomy from scratch.
@@ -426,10 +426,302 @@ When a tool \textbf{auto-inserts} editable recommendations into a thesis draft (
 
 Approach: run a quick simulation or threshold sweep on your existing results; either start by testing edit-burden curves (expected deletions + additions per thesis) on the SSIF dataset or on the SDG classifier outputs?
 
+\subsection{SSIF sufficiency}
+Analyzing the \num{2011} record SSIF comparisons (\fname{ssif\_swepub\_comparison\_table-2020.tex}) in terms of \textbf{expected edits per thesis} ($\mathbb{E}[\text{deletions}] + \mathbb{E}[\text{additions}] = \overline{\text{FP}} + \overline{\text{FN}}$), \textbf{recall}, \textbf{precision}, and \textbf{abstention} gives a concrete quantitative basis for deciding when auto-inserting editable SSIF suggestions helps versus hurts.
+
+\subsubsection[Edit-Burden and Accuracy Across Confidence Thresholds (N is 2011, Active Records)]{Edit-Burden and Accuracy Across Confidence Thresholds ($N = \num{2011}$, Active Records)}
+
+For a thesis with author ground-truth set $G$ and auto-inserted suggestion set $P(\tau)$ at score threshold $\tau$:
+\begin{itemize}
+    \item \textbf{Deletions ($\text{FP} = \vert{}P(\tau) \setminus G\vert{}$):} codes the author must remove from the pre-filled field.
+    
+    \item \textbf{Additions ($\text{FN} = \vert{}G \setminus P(\tau)\vert{}$):} codes the author must add manually because the classifier missed them.
+    
+    \item \textbf{Total Expected Edits:} $(\text{TP} + \text{FP} + \text{FN}) / N_{\text{active}}$ --- note that an unassisted author starting from an empty field makes $\mathbb{E}[\vert{}G\vert{}]$ entries (\num{1.22} at L3; \num{1.35} at L5 in your dataset).
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Statistics for \glsentryshort{SSIF} assignments}
+  \label{tab:ssif_stats}
+  \begin{tabular}{l *{2}{S[table-format=1.2]} *{3}{S[table-format=1.3]} *{2}{S[table-format=1.2]} S[table-format=1.3] *{3}{S[table-format=1.3]} }
+    \toprule
+ & \multicolumn{5}{c}{L3}& \multicolumn{3}{c}{L5} & \multicolumn{3}{c}{\textbf{L5 + L3-Parent Gate}}\\
+ \cmidrule(lr){2-6}  \cmidrule(lr){7-9}   \cmidrule(lr){10-12}
+{\textbf{Threshold}} & {\textbf{Pre}} & {\textbf{Rec)}} & {\textbf{$\overline{\text{Del}}$}} & {\textbf{$\overline{\text{Add}}$}}  & {\textbf{Total Edits}} & {\textbf{Prec}} &  {\textbf{Rec}} & {\textbf{Total Edits }} & {\textbf{Prec}} & {\textbf{Rec}} & {\textbf{Edits}}\\
+ & {\textbf{(\%)}} & {\textbf{(\%)}} &  &   &  & {\textbf{(\%)}} &  {\textbf{(\%)}} & & {\textbf{(\%)}} & {\textbf{(\%)}} & \\
+
+    \midrule
+0.00 {(All)} & 58.3 & 86.5 & 0.755 & 0.164 & 0.920 &  55.9 &  74.5 &  1.137 &  58.1 & 72.5 & 1.074 \\ 
+0.15 & 64.4 &  83.4 &  0.562 & 0.202 &  0.764 &  63.9 &  69.2 &  0.942 &  65.9 & 67.0 & 0.913 \\ 
+0.20 & 69.4 &  79.6 &  0.429 & 0.249 &  0.678 &  69.7 &  63.9 &  0.861 &  71.1 & 61.6 & 0.855 \\ 
+0.25 & 72.6 &  75.9 &  0.350 & 0.294 &  0.644 &  75.2 &  58.9 &  0.815 &  76.5 & 56.5 & 0.820 \\ 
+0.30 & 75.8 &  72.3 &  0.281 & 0.338 &  0.619 &  77.8 &  53.4 &  0.833 &  79.4 & 51.2 & 0.837 \\ 
+0.40 & 80.7 &  65.9 &  0.193 & 0.417 &  0.609 &  83.4 &  46.0 &  0.851 &  84.5 & 43.3 & 0.871 \\ 
+0.50 & 84.5 &  60.2 &  0.135 & 0.486 &  0.620 &  86.8 &  39.6 &  0.895 &  87.7 & 36.5 & 0.924 \\
+    \bottomrule
+    \end{tabular}
+\end{table}
 
 
+\subsubsection[Post-2025 Cohort Reality Check (n is 579)]{Post-2025 Cohort Reality Check ($n = \num{579}$, diva2:>= 1917000)}
 
+Because new theses are governed by the \gls{SSIF} 2025 revision, the post-2025 subset is the realistic benchmark for live template auto-insertion:
+\begin{itemize}
+    \item At $\tau = \num{0.20}$, \textbf{3-digit} auto-insertion achieves \textbf{\qty{63.3}{\percent}} precision and \qty{73.5}{\percent} recall with \textbf{\num{0.849}} edits/thesis (\num{0.524} deletions + \num{0.325} additions) and only \textbf{\qty{3.6}{\percent}} abstention.
+    
+    \item At $\tau = \num{0.20}$, \textbf{5-digit} auto-insertion drops to \textbf{\qty{54.5}{\percent}} precision and \textbf{\qty{46.3}{\percent}} recall with \textbf{\num{1.254}} edits/thesis and \textbf{\qty{20.0}{\percent}} abstention (and at $\tau = \num{0.30}$, precision reaches \textbf{\qty{62.3}{\percent}}, but recall falls to \textbf{\qty{37.9}{\percent}} and abstention rises to \textbf{\qty{34.9}{\percent}}).
+\end{itemize}
+
+
+\subsubsection{Statistical Bar for \enquote{Sufficient} Editable Auto-Insertion}
+
+Based on these numbers, auto-inserting editable recommendations becomes statistically sound when a classifier clears three practical gates:
+\begin{enumerate}
+    \item \textbf{Recall $\gtrsim \qtyrange{70}{80}{\percent}$ (and Low Abstention $\lesssim \qtyrange{10}{15}{\percent}$):}
+    
+    Ensures the author finds at least one right code already pre-filled in most drafts rather than looking up and adding missing codes from scratch. At L3, lower thresholds ($\tau \in [\num{0.15}, \num{0.25}]$) preserve higher recall (\qtyrange{75.9}{83.4}{\percent} across all \num{2011} theses; \qtyrange{69.3}{78.3}{\percent} in 2025--2026) and keep manual additions low ($\overline{\text{Add}} \approx \num{0.202}\text{--}\num{0.294}$). Current 2025--2026 L5 recall (\qtyrange{37.9}{46.3}{\percent} at $\tau = \num{0.20}\text{--}\num{0.30}$) remains below this bar, which is why \textbf{L3 is suitable for editable pre-fill} while \textbf{L5 is better surfaced as a gated/optional suggestion} (requiring a matching 3-digit parent).
+
+    \item \textbf{Manageable Deletions ($\overline{\text{Del}} \lesssim \num{0.40}\text{--}\num{0.55}$ per thesis):}
+    
+    Because deleting a pre-filled suggestion is easier than searching for and adding a missing category, moderate false-positive counts are acceptable provided the list is not cluttered. At L3, $\tau \in [\num{0.20}, \num{0.25}]$ keeps deletions around $\overline{\text{Del}} = \num{0.350}\text{--}\num{0.429}$ across all \num{2011} theses.
+
+    \item \textbf{Asymmetric Cost Weighting (Additions Costlier Than Deletions):}
+    
+    If adding a missed category manually costs more than removing an unwanted suggestion ($w_{\text{add}} > w_{\text{del}}$, \eg $w_{\text{add}} = 2$ and $w_{\text{del}} = 1$), operating points that retain strong recall without excessive clutter --- such as $\tau \approx \num{0.15}\text{--}\num{0.20}$ at L3 --- are favored over high thresholds ($\tau \ge \num{0.40}$) that suppress false positives at the expense of leaving true categories for the author to add manually.
+\end{enumerate}
+
+
+\subsection{SDG sufficiency}
+Analyzing \gls{SDG} classification outputs across $N = \num{330}$ theses (\num{686} author-assigned \glspl{SDG}; mean \num{2.079} per thesis) in terms of \textbf{expected edits per thesis} ($\mathbb{E}[\text{deletions}] + \mathbb{E}[\text{additions}] = \overline{\text{FP}} + \overline{\text{FN}}$), \textbf{recall}, and \textbf{precision} provides a concrete quantitative basis for deciding when auto-inserting editable \gls{SDG} recommendations helps versus hurts.
+
+\subsubsection[Edit-Burden and Accuracy Across Classifiers (N is 330)]{Edit-Burden and Accuracy Across Classifiers ($N = \num{330}$)}
+
+For a thesis with author-assigned \gls{SDG} set $G$ and auto-inserted suggestion set $P$:
+\begin{itemize}
+    \item \textbf{Deletions ($\text{FP} = \vert{}P \setminus G\vert{}$):} \gls{SDG} tags the author must remove from the pre-filled field.
+    
+    \item \textbf{Additions ($\text{FN} = \vert{}G \setminus P\vert{}$):} \gls{SDG} tags the author must add manually because the classifier missed them.
+    
+    \item \textbf{Total Expected Edits:} $(\text{FP} + \text{FN}) / N$ --- compared against an unassisted author starting from an empty field who enters \num{2.079} \gls{SDG} tags on average.
+\end{itemize}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Accuracy and edit burden per thesis for \gls{SDG} classifiers against author labels ($N = \num{330}$, \num{686} assigned \glspl{SDG})}
+  \label{tab:sdg_stats}
+  \begin{tabular}{l *{3}{S[table-format=2.1]} *{3}{S[table-format=1.3]}}
+    \toprule
+    {\textbf{Classifier / Operating Point}} & {\textbf{Prec (\%)}} & {\textbf{Rec (\%)}} & {\textbf{$F_1$ (\%)}} & {\textbf{$\overline{\text{Del}}$}} & {\textbf{$\overline{\text{Add}}$}} & {\textbf{Total Edits}} \\
+    \midrule
+    OpenAlex ($\text{score} \ge 0.4$) & 68.4 & 46.1 & 55.1 & 0.442 & 1.121 & 1.564 \\
+    Lexical ($\ge \num{2}$~hits)       & 55.1 & 75.8 & 63.8 & 1.282 & 0.503 & 1.785 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection[Bilingual Metadata and Multi-Label Behavior]{Bilingual Metadata and Multi-Label Behavior}
+\label{sec:bilingualAndMultilabelBehavior}
+
+Because theses often map to multiple \gls{SDG} targets or provide both English and Swedish metadata, \gls{SDG} auto-insertion exhibits a sharp precision--recall trade-off between the two classifiers:
+\begin{enumerate}
+    \item \textbf{OpenAlex ($\text{score} \ge 0.4$):} Higher micro precision (\qty{68.4}{\percent}, $\overline{\text{Del}} = \num{0.442}$ per thesis) but lower recall (\qty{46.1}{\percent}, $\overline{\text{Add}} = \num{1.121}$ per thesis), yielding \num{1.564} total edits/thesis (down from \num{2.079} manual entries) and performing particularly strongly on goals such as \gls{SDG}~3 (\qty{95.5}{\percent} P), \gls{SDG}~5 (\qty{100.0}{\percent} P), and \gls{SDG}~11 (\qty{89.9}{\percent} P), while missing \glspl{SDG}~15 and~17 (\qty{0.0}{\percent} R) and over-predicting \gls{SDG}~16 (\qty{8.7}{\percent} P).
+    
+    \item \textbf{Dual-language lexical ($\ge \num{2}$~hits):} Higher micro recall (\qty{75.8}{\percent}, cutting manual additions nearly in half to $\overline{\text{Add}} = \num{0.503}$ per thesis) at the cost of lower precision (\qty{55.1}{\percent}, $\overline{\text{Del}} = \num{1.282}$ per thesis) and \num{1.785} total edits/thesis, because broad keyword matching generates extra candidate goals (especially on \gls{SDG}~9 with \num{217} hits and \gls{SDG}~11 with \num{164} hits).
+
+    \item\label{itm:overGeneration} \textbf{Cross-classifier agreement (\Cref{tab:diva_per_sdg_lexical_vs_oa}):} Comparing the two classifiers directly against each other across $N = \num{330}$ records shows that the lexical classifier ($\ge \num{2}$~hits, $\num{943}$ suggestions) covers \qty{87.7}{\percent} (\num{405}/\num{462}) of OpenAlex's ($\text{score} \ge 0.4$) suggestions while contributing \num{538} additional candidates (\num{1.630} per thesis above OpenAlex). Under $w_{\text{add}} > w_{\text{del}}$, this high overlap supports using lexical recall as a broad candidate pool while tuning thresholds or goal-level rules where lexical over-generates (\eg \glspl{SDG}~9, 11, and~15). However, as discussed in \Cref{sec:institutional_prevalence_edit_weighting}, the prevalence of \glspl{SDG}~9, 11, and~15 may be a result of institutional subject concentration (\ie the prevalence of these \glspl{SDG} in the \gls{KTH} corpus of theses).
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Direct per-\gls{SDG} agreement between the dual-language lexical classifier ($\ge \num{2}$~hits) and OpenAlex ($\text{score} \ge 0.4$) across $N = \num{330}$ matched \gls{DiVA} records.}
+  \label{tab:diva_per_sdg_lexical_vs_oa}
+  \begin{tabular}{@{}l *{5}{S[table-format=3.0]} *{3}{S[table-format=3.1]}@{}}
+    \toprule
+    & \multicolumn{2}{c}{Count} & \multicolumn{3}{c}{Contingency} & \multicolumn{3}{c}{Lexical vs.\ OpenAlex (\%)} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-6} \cmidrule(lr){7-9}
+    {Goal} & {OA} & {Lex} & {TP} & {FP} & {FN} & {P} & {R} & {$F_1$} \\
+    \midrule
+  \gls{SDG}~1 & 1 & 10 & 1 & 9 & 0 & 10.0 & 100.0 & 18.2 \\
+  \gls{SDG}~2 & 4 & 22 & 4 & 18 & 0 & 18.2 & 100.0 & 30.8 \\
+  \gls{SDG}~3 & 44 & 78 & 42 & 36 & 2 & 53.8 & 95.5 & 68.9 \\
+  \gls{SDG}~4 & 14 & 18 & 12 & 6 & 2 & 66.7 & 85.7 & 75.0 \\
+  \gls{SDG}~5 & 7 & 17 & 7 & 10 & 0 & 41.2 & 100.0 & 58.3 \\
+  \gls{SDG}~6 & 5 & 12 & 4 & 8 & 1 & 33.3 & 80.0 & 47.1 \\
+  \gls{SDG}~7 & 47 & 84 & 45 & 39 & 2 & 53.6 & 95.7 & 68.7 \\
+  \gls{SDG}~8 & 8 & 37 & 5 & 32 & 3 & 13.5 & 62.5 & 22.2 \\
+  \gls{SDG}~9 & 98 & 217 & 84 & 133 & 14 & 38.7 & 85.7 & 53.3 \\
+  \gls{SDG}~10 & 14 & 32 & 9 & 23 & 5 & 28.1 & 64.3 & 39.1 \\
+  \gls{SDG}~11 & 79 & 164 & 72 & 92 & 7 & 43.9 & 91.1 & 59.3 \\
+  \gls{SDG}~12 & 49 & 82 & 46 & 36 & 3 & 56.1 & 93.9 & 70.2 \\
+  \gls{SDG}~13 & 61 & 71 & 50 & 21 & 11 & 70.4 & 82.0 & 75.8 \\
+  \gls{SDG}~14 & 2 & 7 & 2 & 5 & 0 & 28.6 & 100.0 & 44.4 \\
+  \gls{SDG}~15 & 2 & 30 & 2 & 28 & 0 & 6.7 & 100.0 & 12.5 \\
+  \gls{SDG}~16 & 23 & 43 & 17 & 26 & 6 & 39.5 & 73.9 & 51.5 \\
+  \gls{SDG}~17 & 4 & 19 & 3 & 16 & 1 & 15.8 & 75.0 & 26.1 \\
+    \midrule
+    Micro Total & 462 & 943 & 405 & 538 & 57 & 42.9 & 87.7 & 57.7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+\subsubsection[Statistical Bar for \enquote{Sufficient} Editable SDG Auto-Insertion]{Statistical Bar for \enquote{Sufficient} Editable \glsentryshort{SDG} Auto-Insertion}
+\label{sec:SDGsufficiency}
+
+Applying the three sufficiency gates to \gls{SDG} pre-filling ($N = \num{330}$):
+\begin{enumerate}
+    \item \textbf{Recall $\gtrsim \qtyrange{70}{80}{\percent}$:}
+    
+    Because adding a missing \gls{SDG} manually takes more effort than deleting an extra suggestion, high recall is the primary gate for editable pre-filling. The dual-language lexical classifier ($\ge \num{2}$~hits) achieves \qty{75.8}{\percent} recall ($\overline{\text{Add}} = \num{0.503}$ additions/thesis), whereas OpenAlex ($\text{score} \ge 0.4$) has lower recall (\qty{46.1}{\percent}, $\overline{\text{Add}} = \num{1.121}$ additions/thesis).
+
+    \item \textbf{Manageable Deletions ($\overline{\text{Del}}$ Bounded for Readability):}
+    
+    While deleting a suggestion is straightforward, high-recall settings can still introduce extra candidates ($\overline{\text{Del}} = \num{1.282}$ for lexical at $\ge \num{2}$~hits vs.\ $\num{0.442}$ for OpenAlex at $\text{score} \ge 0.4$). Capping or grouping lower-priority suggestions keeps the pre-filled list concise without sacrificing recall.
+
+    \item \textbf{Asymmetric Cost Weighting (Additions Costlier Than Deletions):}
+    
+    When weighting manual additions above deletions ($w_{\text{add}} > w_{\text{del}}$), higher-recall suggestions are more valuable as editable starting points than conservative, low-recall lists --- provided authors still review and confirm the final \gls{SDG} selections.
+\end{enumerate}
 \clearpage
+
+\section{External Benchmark Against the OSDG Community Dataset (OSDG-CD)}
+\label{sec:OSDG_CD_Benchmark}
+
+To evaluate how the dual-language rule-based classifier behaves outside KTH technical theses, we benchmarked \texttt{sdg\_classifier\_dual\_language.py} against the OSDG Community Dataset (\texttt{osdg-community-data-v2024-04-01.csv}), a crowd-validated corpus of \num{43025} policy and research text excerpts labeled by volunteers against candidate UN Sustainable Development Goals (SDGs~1--16; SDG~17 has \num{0} entries in this release).
+
+\subsection{Evaluation Protocol and Dataset Partitioning}
+
+Each OSDG-CD record pairs a short text excerpt with a single candidate SDG label, the number of volunteer acceptances ($l_{+}$), the number of volunteer rejections ($l_{-}$), and an agreement score defined as
+\begin{equation}
+  \text{agreement} = \frac{|l_{+} - l_{-}|}{l_{+} + l_{-}}.
+\end{equation}
+Across all \num{43025} excerpts ($\text{agreement} \ge 0.00$), records partition into three consensus strata:
+\begin{itemize}
+  \item \textbf{Positive-consensus excerpts ($l_{+} > l_{-}$, $N = \num{35626}$):} Texts where a majority of volunteers confirmed the candidate SDG label.
+  \item \textbf{Negative-consensus excerpts ($l_{-} > l_{+}$, $N = \num{6120}$):} Texts where a majority of volunteers rejected the candidate SDG label.
+  \item \textbf{Tied excerpts ($l_{+} = l_{-}$, $N = \num{1279}$):} Texts with equal positive and negative volunteer votes.
+\end{itemize}
+
+Using the standard operating thresholds of the dual-language classifier ($\text{top-}k = 3$, $\text{min-hits} \ge 2$), the full benchmark executed in \SI{121.26}{\second} across \num{12} worker processes via an exact prefix-trie matcher and lazy short-circuit evaluation of the STRINGS co-occurrence rules.
+
+\subsection{Aggregate Agreement and Specificity}
+
+On the \num{35626} positive-consensus excerpts, the dual-language classifier achieves the following retrieval performance:
+\begin{itemize}
+  \item \textbf{Top-1 exact match:} \num{16009} / \num{35626} (\SI{44.9}{\percent})
+  \item \textbf{Top-3 recall ($\text{hits} \ge 2$):} \num{19970} / \num{35626} (\SI{56.1}{\percent})
+  \item \textbf{Any lexical evidence ($\text{hits} \ge 1$):} \num{26113} / \num{35626} (\SI{73.3}{\percent})
+  \item \textbf{Abstention rate (no goal reaching $\text{hits} \ge 2$):} \num{9665} / \num{35626} (\SI{27.1}{\percent})
+\end{itemize}
+
+Equally important for metadata auditing is how the classifier treats false or tenuous goal associations. On the \num{6120} negative-consensus excerpts where human volunteers rejected the candidate SDG, the dual-language classifier also rejected the candidate goal ($\text{not in Top-3}$) in \textbf{\num{5290} / \num{6120} (\SI{86.4}{\percent})} of cases, yielding an overall false-positive rate of only \SI{13.6}{\percent} (\num{830} / \num{6120}).
+
+\subsection{Per-SDG Performance and Domain Complementarity}
+
+Table~\ref{tab:osdg_cd_per_sdg} reports the per-goal breakdown across all 17~SDGs.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Performance of the dual-language classifier (\texttt{top-k=3}, \texttt{min-hits=2}) on the OSDG Community Dataset (\texttt{v2024-04-01}, $N = \num{43025}$). Because each OSDG-CD row validates a single candidate SDG rather than an exhaustive multi-label set, $\text{Prec}^{*}$ treats valid co-occurring SDGs in Top-3 as non-target hits and represents a conservative lower bound.}
+  \label{tab:osdg_cd_per_sdg}
+  \small
+  \begin{tabular}{r S[table-format=4.0] S[table-format=2.1] S[table-format=2.1] S[table-format=2.1] S[table-format=2.1] S[table-format=3.0] S[table-format=2.1]}
+    \toprule
+    \textbf{SDG} & {\textbf{Pos $N$}} & {\textbf{Top-1 (\%)}} & {\textbf{Top-3 (\%)}} & {\textbf{$\text{Prec}^{*}$ (\%)}} & {\textbf{$\text{F1}^{*}$ (\%)}} & {\textbf{Neg $N$}} & {\textbf{Neg FP (\%)}} \\
+    \midrule
+     1 & 2131 & 69.8 & 77.9 & 28.5 & 41.8 & 536 & 26.9 \\
+     2 & 1751 & 43.4 & 52.5 & 52.4 & 52.4 & 590 & 20.2 \\
+     3 & 2431 & 73.2 & 78.1 & 55.0 & 64.6 & 216 & 13.4 \\
+     4 & 3212 & 48.3 & 51.8 & 69.8 & 59.5 & 476 &  6.1 \\
+     5 & 3379 & 27.9 & 48.8 & 78.0 & 60.0 & 904 &  8.6 \\
+     6 & 2117 & 46.9 & 56.5 & 82.8 & 67.2 & 598 &  6.9 \\
+     7 & 2632 & 37.5 & 42.8 & 73.0 & 54.0 & 366 &  1.4 \\
+     8 & 1333 & 30.4 & 48.0 & 15.3 & 23.3 & 127 & 15.0 \\
+     9 & 2494 & 15.5 & 20.5 & 51.1 & 29.3 & 165 &  1.8 \\
+    10 & 1873 & 14.9 & 50.1 & 17.5 & 25.9 & 380 & 16.3 \\
+    11 & 2004 & 44.9 & 51.7 & 34.5 & 41.4 & 204 & 16.2 \\
+    12 &  977 & 25.6 & 50.5 & 36.6 & 42.4 & 122 & 14.8 \\
+    13 & 1787 & 48.3 & 56.4 & 47.5 & 51.6 & 274 &  2.9 \\
+    14 &  995 & 64.3 & 71.5 & 62.2 & 66.5 & 128 & 10.2 \\
+    15 & 2166 & 56.8 & 68.2 & 65.6 & 66.9 & 328 &  9.8 \\
+    16 & 4344 & 58.9 & 70.0 & 64.7 & 67.3 & 706 & 27.9 \\
+    17 &    0 & {--} & {--} & {--} & {--} &   0 & {--} \\
+    \midrule
+    \textbf{Total / Overall} & \textbf{35626} & \textbf{44.9} & \textbf{56.1} & {--} & {--} & \textbf{6120} & \textbf{13.6} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Three structural patterns emerge from \Cref{tab:osdg_cd_per_sdg}:
+\begin{enumerate}
+  \item \textbf{High recall on health, poverty, environmental, and governance goals:} Goals whose policy vocabulary overlaps strongly with UN agenda terminology achieve Top-3 recall between \SI{68.2}{\percent} and \SI{78.1}{\percent}, led by SDG~3 (\SI{78.1}{\percent} Top-3, \SI{73.2}{\percent} Top-1), SDG~1 (\SI{77.9}{\percent}), SDG~14 (\SI{71.5}{\percent}), SDG~16 (\SI{70.0}{\percent}), and SDG~15 (\SI{68.2}{\percent}).
+  
+  \item \textbf{Strict resistance to false positives on technical goals:} On volunteer-rejected excerpts, technical goals exhibit near-zero false-positive rates—SDG~7 at \SI{1.4}{\percent}, SDG~9 at \SI{1.8}{\percent}, and SDG~13 at \SI{2.9}{\percent}—confirming that the domain-specific engineering terms added to the auxiliary lexicon do not trigger spurious matches on non-relevant policy prose.
+  
+  \item \textbf{Corpus-register divergence on SDG~9 (\SI{20.5}{\percent} Top-3 recall):} Whereas KTH doctoral and master's theses focus on hardware, telecommunications, metallurgy, computational mechanics, and transport infrastructure, OSDG-CD excerpts for SDG~9 are drawn predominantly from macro-economic development reports emphasizing industrialization policy, SME credit access, and institutional innovation ecosystems. This register divergence explains the inverse behavior observed in our repository audit: OpenAlex and OSDG frequently abstain or under-recall on dense engineering and built-environment theses (\glspl{SDG}~9 and~11) where the dual-language classifier succeeds, while OSDG-CD's policy-oriented SDG~9 excerpts omit the technical nomenclature targeted by our engineering lexicon.
+\end{enumerate}
+
+\subsection{Institutional Subject Concentration, OpenAlex Under-Recall, and Asymmetric Edit Weighting}
+\label{sec:institutional_prevalence_edit_weighting}
+
+Evaluating automated \gls{SDG} recommendations for interactive pre-filling in a technical university repository requires distinguishing genuine institutional research concentration from lexical over-triggering:
+
+\begin{itemize}
+  \item \textbf{Genuine Prevalence of \glspl{SDG}~9 and~11 Across EECS, ABE, ITM, and SCI:} Because KTH doctoral theses are heavily concentrated in \acrfull{EECS}, \acrfull{ABE}, \acrfull{ITM}, and \acrfull{SCI}, industry/innovation/infrastructure (\gls{SDG}~9) and sustainable cities/communities (\gls{SDG}~11) are legitimately the two most frequent goals in author-assigned \gls{DiVA} metadata (\num{127} assignments each across $N = \num{330}$ theses). On these two goals, OpenAlex ($\text{score} \ge 0.4$) exhibits conservative recall (\SI{43.3}{\percent} on \gls{SDG}~9 and \SI{55.9}{\percent} on \gls{SDG}~11), whereas the dual-language lexical classifier ($\ge \num{2}$~hits) recovers \SI{92.1}{\percent} and \SI{84.3}{\percent} of author labels, respectively, as well as \SI{85.7}{\percent} (\num{84}/\num{98}) and \SI{91.1}{\percent} (\num{72}/\num{79}) of OpenAlex's own positive predictions.
+  
+  \item \textbf{Distinguishing High-Prevalence Technical Goals from Broad Keyword Triggers (\glspl{SDG}~15--17):} By contrast, \gls{SDG}~15 (Life on Land) appears in only \num{15} author records and \num{2} OpenAlex predictions in the $N = \num{330}$ thesis sample, yet receives \num{30} lexical hits (\SI{13.3}{\percent} precision and \SI{26.7}{\percent} recall against author labels; \SI{6.7}{\percent} precision against OpenAlex). Anchoring threshold tuning against author-assigned counts rather than OpenAlex counts preserves high recall on core engineering and urban goals (\glspl{SDG}~9 and~11) while targeting stricter hit thresholds or co-occurrence rules at low-precision peripheral goals (\glspl{SDG}~15--17).
+  
+  \item \textbf{Asymmetric Edit Burden ($w_{\text{add}} > w_{\text{del}}$) for Editable Draft Pre-Filling:} In an interactive thesis workflow where pre-inserted \gls{SDG} tags can be reviewed and edited by the author, deleting an extra candidate requires minimal effort compared to searching the 17-goal taxonomy to add a missed goal manually. Under asymmetric edit weighting ($w_{\text{add}} > w_{\text{del}}$), the lexical classifier's \SI{75.8}{\percent} recall against author labels ($\overline{\text{Add}} = \num{0.503}$ additions/thesis vs.\ $\overline{\text{Add}} = \num{1.121}$ for OpenAlex) and \SI{87.7}{\percent} coverage of OpenAlex outputs (\num{405}/\num{462}) provide a substantially stronger starting set than conservative, low-recall auto-insertion, provided goal-specific gating caps noise on low-prevalence categories.
+\end{itemize}
+
+As shown in \Cref{tab:cycle3NumberAndTypeOfTheses} for 2020--2024, \glsentryshort{EECS} is the single largest school (with respect to numbers of third-cycle theses per year) across \gls{KTH}, accounting for \qty{32.1}{\percent} (\num{4770}/\num{14872}) of total theses, \qty{27.0}{\percent} (\num{329}/\num{1218}) of doctoral theses ($\text{M}+\text{C}$), and \qty{31.6}{\percent} (\num{72}/\num{228}) of licentiate theses, alongside substantial doctoral shares in \glsentryshort{CBH} (\qty{23.5}{\percent}, \num{286}), \glsentryshort{SCI} (\qty{21.6}{\percent}, \num{263}), \glsentryshort{ITM} (\qty{15.0}{\percent}, \num{183}), and \glsentryshort{ABE} (\qty{12.9}{\percent}, \num{157}). Because third-cycle output is concentrated in engineering and natural/applied sciences --- and particularly in \glsentryshort{EECS} --- aggregate micro-statistics reflect this institutional composition, making it important to distinguish genuine domain prevalence (\eg \gls{SDG}~9 in engineering/infrastructure or \gls{SDG}~11 in built-environment/urban work) from classifier over-triggering when setting sufficiency rules. (See \Cref{itm:overGeneration} in \Cref{sec:bilingualAndMultilabelBehavior}.)
+
+\begin{table}[!ht]
+\caption{Theses 2020--2024. 'C' = Compilation type thesis and 'M' = monograph type of thesis.}
+\label{tab:cycle3NumberAndTypeOfTheses}
+\small
+  \begin{center}
+    \begin{tabular}{l r S[table-format=4.0]   *{2}S[table-format=3.0]  *{2}S[table-format=3.0] *{2}S[table-format=4.2, round-mode=places,round-precision=1]|} % <-- Alignments:
+    \toprule
+    & & \textbf{Total}& \multicolumn{2}{|c|}{\textbf{Licentiate}}& \multicolumn{2}{|c|}{\textbf{Doctoral}} & \multicolumn{2}{|c|}{\textbf{C/M ratios}}\\
+\textbf{School} & \textbf{Year} & \textbf{Thesis} & \textbf{M} & \textbf{C} & \textbf{M} & \textbf{C} &  \textbf{licentiate} & \textbf{doctoral}\\
+\midrule
+ABE & 2020 & 738 &  & 13 & 9 & 22 &  &  2.44\\
+ABE & 2021 & 715 & 1 & 18 & 9 & 23 &  18 & 2.56\\
+ABE & 2022 & 711 & 1 & 11 & 3 & 34 &  11 &  11.33\\
+ABE & 2023 & 653 & 2 & 19 & 8 & 23 &  9.5 &  2.88\\
+ABE & 2024 & 734 & 4 & 11 & 7 & 19 &  2.75 &  2.71\\
+\midrule
+CBH & 2020 & 296 &  & 3 &  & 57 &  &   \\
+CBH & 2021 & 290 &  & 5 &  & 51 &  &  \\
+CBH & 2022 & 338 &  & 1 &  & 65 &  &   \\
+CBH & 2023 & 307 &  & 6 &  & 50 &  &   \\
+CBH & 2024 & 384 &  & 1 &  & 63 &  &   \\
+\midrule
+EECS & 2020 & 954 & 8 & 5 & 15 & 37 &   0.63 &  2.48\\
+EECS & 2021 & 926 & 8 & 6 & 20 & 42 &   0.75  & 2.1\\
+EECS & 2022 & 932 & 6 & 6 & 13 & 56 &   1 &   4.32\\
+EECS & 2023 & 960 & 9 & 9 & 18 & 50 &   1 &   2.78\\
+EECS & 2024 & 998 & 8 & 7 & 13 & 65 &   0.88  & 5\\
+\midrule
+ITM & 2020 & 610 &  & 2 & 4 & 45 &   &  11.25\\
+ITM & 2021 & 599 & 2 & 6 &  & 47 &  3 &  \\
+ITM & 2022 & 483 & 2 & 7 &  & 30 &  3.5 &  \\
+ITM & 2023 & 703 &  & 2 & 3 & 31 &  &  10.33\\
+ITM & 2024 & 545 &  & 1 & 1 & 22 &   &  22\\
+\midrule
+SCI & 2020 & 394 &  & 8 &  & 43 &  &  \\
+SCI & 2021 & 409 &  & 7 &  & 50 &  &  \\
+SCI & 2022 & 358 &  & 5 & 1 & 61 &   &  61\\
+SCI & 2023 & 444 & 1 & 10 & 1 & 53 &  10 &  53\\
+SCI & 2024 & 391 &  & 7 & 1 & 53 &  &  53\\
+\bottomrule
+    \end{tabular}
+  \end{center}
+\end{table}
 
 \section{Limitations}
 \label{sec:limitations}
