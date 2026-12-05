@@ -231,6 +231,9 @@ allcolors=blue,
 \crefname{reccount}{Recommendation}{Recommendations}
 \Crefname{reccount}{Recommendation}{Recommendations}
 
+% Use Oxford commas in a list
+\newcommand{\creflastconjunction}{, and\nobreakspace}
+
 \usepackage{metalogo}   % for \XeLaTeX and \LuaLaTeX logos
 \newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}p{#1}}
 
@@ -315,7 +318,6 @@ allcolors=blue,
 
 \newcommand{\ssifcode}[1]{\num[group-digits=none]{#1}}
 
-
 \makeglossaries
 \input{lib/acronyms} 
 
@@ -343,7 +345,7 @@ allcolors=blue,
   }%
 }
 
-\title{Threshold for editable auto-insertion of SDGs and SSIF categories\\[0.2em]\smaller{}Cost-benefit analysis}
+\title{Threshold for editable auto-insertion of SDGs and SSIF categories\\[0.2em]\smaller{}Is this worthwhile}
 \author{Gerald Q. Maguire Jr.}
 
 \begin{document}
@@ -367,17 +369,16 @@ This report concerns a cost-benefit analysis of editable auto-insertion of \glsp
 \section{Introduction}
 \label{sec:intro}
 
-Previous studies have examined automating the selection of \glspl{SDG}~\cite{un2015transforming} and \gls{SSIF} categories~\cite{ssif2025}. Performance in both cases is not high enough for full automation; thus, the author must be involved. This report examines the cost-benefit of inserting editable auto-insertions so the author can review, edit, delete, or replace the suggested values.
+Previous studies have examined automating the selection of \glspl{SDG}~\cite{un2015transforming} and \gls{SSIF} categories~\cite{ssif2025}. Performance in both cases is not high enough for full automation; thus, the author must be involved. This report examines the cost--benefit trade-off of providing editable pre-filled suggestions so the author can review, edit, delete, or replace proposed values.
 
-\subsection{Document Objectives and Target Cohorts}
-\label{sec:intro_structure}
-
-
-
-
-\subsection{Terminology}
-\label{sec:Terminology}
-
+The aim is to address three core questions:
+\begin{enumerate}
+    \item \textbf{Author benefit:} Does the author save enough effort (or gain enough guidance) for editable suggestions to be worth reviewing and editing?
+    
+    \item \textbf{Downstream benefit:} Do downstream readers, bibliometricians, and evaluators benefit enough to justify the author's time spent assigning relevant \glspl{SDG} and \gls{SSIF} categories?
+    
+    \item \textbf{Institutional responsibility:} What is the institution's responsibility to ensure that \gls{DiVA} records accurately identify relevant \glspl{SDG} and \gls{SSIF} categories --- and to provide calibrated tools, clear guidance, and quality checks rather than shifting the full burden onto individual authors?
+\end{enumerate}
                                             
 
 
@@ -423,8 +424,6 @@ When a tool \textbf{auto-inserts} editable recommendations into a thesis draft (
 
     \item \textbf{Separate \enquote{Blank Is Fine} from \enquote{Wrong Is Costly}:} Compare abstaining (leaving the field empty for the author to pick) against inserting a false positive, weighting false positives higher if authors tend to accept \mbox{pre-filled} defaults uncritically.
 \end{enumerate}
-
-Approach: run a quick simulation or threshold sweep on your existing results; either start by testing edit-burden curves (expected deletions + additions per thesis) on the SSIF dataset or on the SDG classifier outputs?
 
 \subsection{SSIF sufficiency}
 Analyzing the \num{2011} record SSIF comparisons (\fname{ssif\_swepub\_comparison\_table-2020.tex}) in terms of \textbf{expected edits per thesis} ($\mathbb{E}[\text{deletions}] + \mathbb{E}[\text{additions}] = \overline{\text{FP}} + \overline{\text{FN}}$), \textbf{recall}, \textbf{precision}, and \textbf{abstention} gives a concrete quantitative basis for deciding when auto-inserting editable SSIF suggestions helps versus hurts.
@@ -586,6 +585,29 @@ Applying the three sufficiency gates to \gls{SDG} pre-filling ($N = \num{330}$):
     When weighting manual additions above deletions ($w_{\text{add}} > w_{\text{del}}$), higher-recall suggestions are more valuable as editable starting points than conservative, low-recall lists --- provided authors still review and confirm the final \gls{SDG} selections.
 \end{enumerate}
 \clearpage
+\section{Likely Time Estimates for Authors Looking Up SDGs and SSIF Categories}
+\label{sec:timeEstimates}
+
+Because there are no empirical stopwatch measurements, any time figures in this report are framed as \textbf{order-of-magnitude / workflow estimates} rather than measured timings:
+\begin{itemize}
+    \item \textbf{Infrequent / First-Time Author (Once per Degree Cycle, Unassisted):}
+    \begin{itemize}
+    \item Often takes \textbf{several to ~15–30+ minutes per classification scheme} (and sometimes longer if consulting degree objectives, supervisors, or changing \gls{SSIF} revisions like \gls{SSIF} 2025), because the author is unfamiliar with the \gls{SSIF} hierarchy (3-digit vs. 5-digit codes) or \gls{SDG} target definitions and must read descriptions, compare close candidates, and verify rules.
+    \end{itemize}
+
+    \item \textbf{Periodic \gls{SSIF} changes} add extra friction when an author or supervisor relies on memory or old theses from an earlier \gls{SSIF} version instead of checking current categories.
+
+    \item \textbf{Regular / Experienced Indexer or Classifier Maintainer:}
+    \begin{itemize}
+    \item Typically takes \textbf{~1–3 minutes} per record for familiar domains, because they already know the taxonomy structure, common boundary cases, and recent revisions.
+    \end{itemize}
+
+    \item \textbf{With Editable Pre-Filled Suggestions (Author Reviewing \& Editing):}
+    \begin{itemize}
+    \item When suggestions are reasonably accurate and uncluttered, review is expected to drop to \textbf{30 seconds to a few minutes} to verify pre-filled items, delete unwanted ones (low effort), and look up only missed items --- provided the author actually inspects them rather than rubber-stamping.
+    \end{itemize}
+\end{itemize}
+
 
 \section{External Benchmark Against the OSDG Community Dataset (OSDG-CD)}
 \label{sec:OSDG_CD_Benchmark}
@@ -677,16 +699,16 @@ Evaluating automated \gls{SDG} recommendations for interactive pre-filling in a 
   \item \textbf{Asymmetric Edit Burden ($w_{\text{add}} > w_{\text{del}}$) for Editable Draft Pre-Filling:} In an interactive thesis workflow where pre-inserted \gls{SDG} tags can be reviewed and edited by the author, deleting an extra candidate requires minimal effort compared to searching the 17-goal taxonomy to add a missed goal manually. Under asymmetric edit weighting ($w_{\text{add}} > w_{\text{del}}$), the lexical classifier's \SI{75.8}{\percent} recall against author labels ($\overline{\text{Add}} = \num{0.503}$ additions/thesis vs.\ $\overline{\text{Add}} = \num{1.121}$ for OpenAlex) and \SI{87.7}{\percent} coverage of OpenAlex outputs (\num{405}/\num{462}) provide a substantially stronger starting set than conservative, low-recall auto-insertion, provided goal-specific gating caps noise on low-prevalence categories.
 \end{itemize}
 
-As shown in \Cref{tab:cycle3NumberAndTypeOfTheses} for 2020--2024, \glsentryshort{EECS} is the single largest school (with respect to numbers of third-cycle theses per year) across \gls{KTH}, accounting for \qty{32.1}{\percent} (\num{4770}/\num{14872}) of total theses, \qty{27.0}{\percent} (\num{329}/\num{1218}) of doctoral theses ($\text{M}+\text{C}$), and \qty{31.6}{\percent} (\num{72}/\num{228}) of licentiate theses, alongside substantial doctoral shares in \glsentryshort{CBH} (\qty{23.5}{\percent}, \num{286}), \glsentryshort{SCI} (\qty{21.6}{\percent}, \num{263}), \glsentryshort{ITM} (\qty{15.0}{\percent}, \num{183}), and \glsentryshort{ABE} (\qty{12.9}{\percent}, \num{157}). Because third-cycle output is concentrated in engineering and natural/applied sciences --- and particularly in \glsentryshort{EECS} --- aggregate micro-statistics reflect this institutional composition, making it important to distinguish genuine domain prevalence (\eg \gls{SDG}~9 in engineering/infrastructure or \gls{SDG}~11 in built-environment/urban work) from classifier over-triggering when setting sufficiency rules. (See \Cref{itm:overGeneration} in \Cref{sec:bilingualAndMultilabelBehavior}.)
+As shown in \Cref{tab:cycle3NumberAndTypeOfTheses} for 2020--2025, because third-cycle output is concentrated in engineering and natural/applied sciences --- and particularly in \glsentryshort{EECS} --- aggregate micro-statistics reflect this institutional composition, making it important to distinguish genuine domain prevalence (\eg \gls{SDG}~9 in engineering/infrastructure or \gls{SDG}~11 in built-environment/urban work) from classifier over-triggering when setting sufficiency rules. (See \Cref{itm:overGeneration} in \Cref{sec:bilingualAndMultilabelBehavior}.)
 
 \begin{table}[!ht]
-\caption{Theses 2020--2024. 'C' = Compilation type thesis and 'M' = monograph type of thesis.}
+\caption{Theses 2020--2025. 'C' = Compilation type thesis and 'M' = monograph type of thesis.}
 \label{tab:cycle3NumberAndTypeOfTheses}
 \small
   \begin{center}
-    \begin{tabular}{l r S[table-format=4.0]   *{2}S[table-format=3.0]  *{2}S[table-format=3.0] *{2}S[table-format=4.2, round-mode=places,round-precision=1]|} % <-- Alignments:
+    \begin{tabular}{l r S[table-format=4.0]   *{2}S[table-format=3.0]  *{2}S[table-format=3.0] *{2}S[table-format=4.2, round-mode=places,round-precision=1]} % <-- Alignments:
     \toprule
-    & & \textbf{Total}& \multicolumn{2}{|c|}{\textbf{Licentiate}}& \multicolumn{2}{|c|}{\textbf{Doctoral}} & \multicolumn{2}{|c|}{\textbf{C/M ratios}}\\
+    & & \textbf{GRU}& \multicolumn{2}{|c|}{\textbf{Licentiate}}& \multicolumn{2}{|c|}{\textbf{Doctoral}} & \multicolumn{2}{|c|}{\textbf{C/M ratios}}\\
 \textbf{School} & \textbf{Year} & \textbf{Thesis} & \textbf{M} & \textbf{C} & \textbf{M} & \textbf{C} &  \textbf{licentiate} & \textbf{doctoral}\\
 \midrule
 ABE & 2020 & 738 &  & 13 & 9 & 22 &  &  2.44\\
@@ -694,46 +716,55 @@ ABE & 2021 & 715 & 1 & 18 & 9 & 23 &  18 & 2.56\\
 ABE & 2022 & 711 & 1 & 11 & 3 & 34 &  11 &  11.33\\
 ABE & 2023 & 653 & 2 & 19 & 8 & 23 &  9.5 &  2.88\\
 ABE & 2024 & 734 & 4 & 11 & 7 & 19 &  2.75 &  2.71\\
+ABE & 2025 & 694 & 1 & 14 & 3 &  29 &  14 &  9.67\\
 \midrule
 CBH & 2020 & 296 &  & 3 &  & 57 &  &   \\
 CBH & 2021 & 290 &  & 5 &  & 51 &  &  \\
 CBH & 2022 & 338 &  & 1 &  & 65 &  &   \\
 CBH & 2023 & 307 &  & 6 &  & 50 &  &   \\
 CBH & 2024 & 384 &  & 1 &  & 63 &  &   \\
+CBH & 2025 & 370 &  & 2 & 1 & 38 &  &   38\\
 \midrule
 EECS & 2020 & 954 & 8 & 5 & 15 & 37 &   0.63 &  2.48\\
 EECS & 2021 & 926 & 8 & 6 & 20 & 42 &   0.75  & 2.1\\
 EECS & 2022 & 932 & 6 & 6 & 13 & 56 &   1 &   4.32\\
 EECS & 2023 & 960 & 9 & 9 & 18 & 50 &   1 &   2.78\\
 EECS & 2024 & 998 & 8 & 7 & 13 & 65 &   0.88  & 5\\
+EECS & 2025 & 1024 & 7 & 3 & 12 & 87 & 0.43  & 7.25\\
 \midrule
 ITM & 2020 & 610 &  & 2 & 4 & 45 &   &  11.25\\
 ITM & 2021 & 599 & 2 & 6 &  & 47 &  3 &  \\
 ITM & 2022 & 483 & 2 & 7 &  & 30 &  3.5 &  \\
 ITM & 2023 & 703 &  & 2 & 3 & 31 &  &  10.33\\
 ITM & 2024 & 545 &  & 1 & 1 & 22 &   &  22\\
+ITM & 2025 & 615 &  & 3 &  & 48 &   &  \\
 \midrule
 SCI & 2020 & 394 &  & 8 &  & 43 &  &  \\
 SCI & 2021 & 409 &  & 7 &  & 50 &  &  \\
 SCI & 2022 & 358 &  & 5 & 1 & 61 &   &  61\\
 SCI & 2023 & 444 & 1 & 10 & 1 & 53 &  10 &  53\\
 SCI & 2024 & 391 &  & 7 & 1 & 53 &  &  53\\
+SCI & 2025 & 483 &  & 7 & 1 & 68 &  &  68\\
 \bottomrule
     \end{tabular}
   \end{center}
 \end{table}
-
+\FloatBarrier
+\clearpage
 \section{Limitations}
 \label{sec:limitations}
 
-
-Several methodological and corpus limitations bound the interpretation of these results:
+Several methodological, workflow, and corpus limitations bound the interpretation of these results:
 \begin{enumerate}
-  \item 
-  
-  \item 
-  
-  \item
+  \item \textbf{Reference labels and single-candidate benchmarks:} Author-assigned \glspl{SDG} and \gls{SSIF} codes in \gls{DiVA} reflect human assignment practices rather than an infallible or exhaustive ground truth, and OSDG-CD evaluates a single candidate \gls{SDG} rather than full multi-label sets (with \gls{SDG}~17 having \num{0} entries in \texttt{v2024-04-01}).
+
+  \item \textbf{Institutional concentration and register mismatch:} Because \gls{KTH} third-cycle theses are concentrated in engineering and natural/applied sciences --- especially \gls{EECS} --- and differ in register from policy-oriented OSDG-CD texts (notably on \gls{SDG}~9), results reflect a technical university profile and may not transfer directly to broader institutions.
+
+  \item \textbf{Taxonomy revisions over time:} Periodic updates to \gls{SSIF} (\eg the \gls{SSIF} 2025 revision) mean historical comparisons may not capture new or split categories, requiring ongoing recalibration against current cohorts.
+
+  \item \textbf{Infrequent author lookup and unmeasured human behavior:} Most students assign thesis categories only once per degree cycle, incurring substantial unfamiliarity and lookup overhead compared with regular indexers; moreover, edit counts ($\overline{\text{Del}}$ and $\overline{\text{Add}}$) approximate effort without measuring wall-clock lookup time or the risk of uncritical acceptance (\enquote{box-checking}).
+
+  \item \textbf{Limited end-to-end repository evidence:} While prior bibliometric studies quantify how classifier choice alters aggregate counts/rankings, empirical studies directly measuring how editable pre-fills change author time-on-task versus passive rubber-stamping in institutional repositories remain limited.
 \end{enumerate}
 
 \clearpage
@@ -741,46 +772,90 @@ Several methodological and corpus limitations bound the interpretation of these 
 \section{Conclusions}
 \label{sec:Conclusions}
 
+Beyond metadata quality, requiring authors to assign \glspl{SDG} and \gls{SSIF} categories serves an important pedagogical purpose: it prompts doctoral candidates to reflect explicitly on the societal and sustainability implications of their work and on the research fields to which their thesis contributes, in keeping with legal directives governing higher education and research. In practice, however, many authors and supervisors treat these fields as a purely administrative box-checking exercise during repository submission, often copying outdated categories from earlier theses or defaulting to generic \texttt{xxx99} (\enquote{Other}) classifications. Well-calibrated, editable suggestions placed inside the thesis workflow can counter this superficial compliance --- not by replacing author judgment, but by surfacing concrete disciplinary and sustainability candidates early enough to stimulate substantive discussion between author and supervisor while avoiding uncritical rubber-stamping.
 
+\textbf{To answer Question 1 (Author benefit):} Due to \textit{infrequent / once-per-degree-cycle lookup} by authors (versus frequent users) and \textit{periodic \gls{SSIF} taxonomy revisions} (such as the \gls{SSIF} 2025 revision), \Cref{sec:timeEstimates} estimated several to about \num{15}--\num{30}+ minutes per classification scheme, with a reduction to \textbf{\num{30}~seconds to a few minutes} to verify pre-filled items, delete unwanted ones (low effort, $\overline{\text{Del}}$), and look up only missed items ($\overline{\text{Add}}$) --- provided the author actually inspects them rather than rubber-stamping.
 
+\textbf{To answer Question 2 (Downstream benefit):}
+\citeauthor{armitage_mapping_2020}~\cite{armitage_mapping_2020} and \citeauthor{wulff_using_2024}~\cite{wulff_using_2024} show that precision/recall trade-offs do not merely change table cells --- they alter institutional \gls{SDG} profiles, rankings, and discovery completeness versus precision.
 
+\citeauthor{goddard_automation_2012}~\cite{goddard_automation_2012} examine (via a systematic literature review) automation bias (in this report, referred to as passive acceptance of suggestions, \ie \enquote{box-checking}) in errors of \textit{commission} and \textit{omission} in the context of clinical decision support systems (CDSS). They identify some mitigators of automation bias, including training, user accountability, and a supportive working culture, as well as including confidence levels in the output and providing information versus recommendations. While some suggestions may include confidence information, in the context of assigning \glspl{SDG} and \gls{SSIF} categories, dedicated training seems unlikely unless included in courses on research methodology. Having a supportive working culture depends upon the recommendations in \Cref{rec:clarifyDegreeRequirements,rec:QCtheFields,rec:TakeResponsibility}.
+
+Furthermore, the literature does not provide a direct monetary valuation of \gls{SDG} or \gls{SSIF} accuracy for a university such as \gls{KTH}, instead linking metadata quality to discovery, evaluation, and maintenance costs~\cite{al-hakim_metadata_2007} (also stating that information quality assessments are contextual, intrinsic, and reputational~\cite{al-hakim_metadata_2007}). Crucially, pushing accuracy from roughly \qty{70}{\percent} toward \qty{95}{\percent} exhibits diminishing marginal returns: resolving ambiguous boundary cases and interdisciplinary theses requires disproportionately greater effort while yielding smaller practical gains than eliminating gross omissions or uncritical \texttt{xxx99} box-checking.
+
+\textbf{To answer Question 3 (Institutional responsibility):}
+As noted in \Cref{rec:clarifyDegreeRequirements,rec:QCtheFields,rec:TakeResponsibility}, there is a need to tie institutional governance, quality-control/auditing, training/guidance, and degree objectives together in order to clarify what the university/repository is responsible for versus what rests on authors, supervisors, and committees.
 
 \clearpage
 \section{Recommendations}
 \label{sec:recommendations}
 This section presents recommendations based on observations from this study to improve the quality of national subject category assignment and quality control processes.
 
-\subsection{For Authors and Doctoral Candidates (How to assign SSIF categories)}
+\subsection{For Authors (Doctoral Candidates), Supervisors, and Evaluators}
 
-\begin{recommendation}[aaaa]
-\label{rec:aaaa}
+\begin{recommendation}[Examine the tool-suggested SDGs and SSIF categories throughout the thesis process]
+\label{rec:earlyAndRegularThought}
 
+Rather than considering the \glspl{SDG} and \gls{SSIF} categories only at the time you are entering your thesis metadata in \gls{DiVA}, look at the tools' suggestions as you progress through your thesis project. This gives you a chance to reflect upon the Swedish higher-education legal directives (such as the Higher Education Act / \foreignlanguage{swedish}{Högskolelagen} sustainability mandate and degree objectives) and how your work could contribute to the \glspl{SDG}. It also helps to reflect upon how your research contributes to relevant \gls{SSIF} categories.
+\medskip
+
+\textbf{Surfacing blind spots:} Showing ranked \gls{SSIF} and \gls{SDG} suggestions early in the thesis-writing workflow (rather than as a rushed upload form at the very end) prompts the author and supervisor to ask \enquote{Why did the classifier suggest this field or goal—or why did it miss ours?}
+\medskip
+
+These are issues that you may want to explicitly discuss with your supervisors both when you are starting and as you are progressing in your studies.
 \end{recommendation}
 \begin{takeaway}
-
+Do not treat the identification of relevant \glspl{SDG} and \gls{SSIF} categories as simply \enquote{Box-Checking}.
 \end{takeaway}
 
-
-\subsection{For Tool Developers, Supervisors, and Evaluators (Verification \& Auditing)}
-
-\begin{recommendation}[bbbb]
-\label{rec:bbbb}
-
+\begin{recommendation}[Aim for Pragmatic Identification]
+\label{rec:pragmaticIdentification}
+Marginal effort rises sharply while marginal utility diminishes when pushing from roughly \qty{70}{\percent} accuracy toward \qty{95}{\percent}, as doing so typically requires resolving ambiguous boundary cases, interdisciplinary assessments, subtle sustainability links, and shifting taxonomy rules (\eg \gls{SSIF} revisions) for relatively small practical gains. Focus on capturing the core \glspl{SDG} and \gls{SSIF} categories that genuinely reflect your thesis rather than agonizing over edge cases.
 \end{recommendation}
-
 \begin{takeaway}
+Do not agonize over edge-case precision; instead, focus on helping readers find relevant work while avoiding uncritical \texttt{xxx99} \enquote{box-checking}.
 \end{takeaway}
 
+\begin{recommendation}[Supervisors, Internal Reader, and Grading Committees (Verification \& Auditing)]
+\label{rec:TakeResponsibility}
 
-\subsection{For University Leadership, Libraries, Repositories, and Production (Infrastructure)}
-
-\begin{recommendation}[cccc]
-\label{rec:cccc}
-
+If identifying relevant \glspl{SDG} and \gls{SSIF} categories and reflecting on them are part of the degree objectives, they also need to be examined.
 \end{recommendation}
 
 \begin{takeaway}
+Take responsibility for seeing that the author has met the objectives.
+\end{takeaway}
 
+\subsection{For Tool Developers}
+
+\begin{recommendation}[Try to reduce the author's effort while improving the accuracy of suggestions]
+\label{rec:constantImprovement}
+Given that in 2025, there were \num{3510} total theses (\num{3186} first- and second-cycle theses and \num{324} third-cycle theses) that should report relevant \glspl{SDG} and \gls{SSIF} categories, making the process of the author's selection of relevant \glspl{SDG} and \gls{SSIF} categories effective has a large payoff.
+\end{recommendation}
+
+\begin{takeaway}
+It is all about effectiveness.
+\end{takeaway}
+
+\subsection{For Libraries, Repositories, and Production (Infrastructure)}
+\begin{recommendation}[Ensure that the quality control process for \gls{DiVA} entries verifies the presence and audits the values assigned]
+\label{rec:QCtheFields}
+To avoid authors (and others) treating the \glspl{SDG} and \gls{SSIF} categories as simply \enquote{Box-Checking}, quality control, auditing, and feedback are needed for authors, supervisors, and university leadership.
+\end{recommendation}
+
+\begin{takeaway}
+If it is not measured, it is likely irrelevant or incorrect!
+\end{takeaway}
+
+\subsection{For University Leadership}
+\label{sec:universityLeadership}
+\begin{recommendation}[Clarify why identifying relevant \glspl{SDG} and \gls{SSIF} categories is part of the degree requirements]
+\label{rec:clarifyDegreeRequirements}
+Ensure that there is clarity about why identifying relevant \glspl{SDG} and \gls{SSIF} categories and reflecting on them are important and how this is integrated into the examination process.
+\end{recommendation}
+
+\begin{takeaway}
+Clearly and consistently communicate the importance of these to the achievement of the university's goals.
 \end{takeaway}
 
 
