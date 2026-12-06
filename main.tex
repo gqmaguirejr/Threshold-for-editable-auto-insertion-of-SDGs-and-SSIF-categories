@@ -369,7 +369,7 @@ This report concerns a cost-benefit analysis of editable auto-insertion of \glsp
 \section{Introduction}
 \label{sec:intro}
 
-Previous studies have examined automating the selection of \glspl{SDG}~\cite{un2015transforming} and \gls{SSIF} categories~\cite{ssif2025}. Performance in both cases is not high enough for full automation; thus, the author must be involved. This report examines the cost--benefit trade-off of providing editable pre-filled suggestions so the author can review, edit, delete, or replace proposed values.
+My previous studies have examined automating the selection of \glspl{SDG}~\cite{un2015transforming} and \gls{SSIF} categories~\cite{ssif2025}. Performance in both cases is not high enough for full automation; thus, the author must be involved. This report examines the cost--benefit trade-off of providing editable pre-filled suggestions so the author can review, edit, delete, or replace proposed values.
 
 The aim is to address three core questions:
 \begin{enumerate}
@@ -379,7 +379,40 @@ The aim is to address three core questions:
     
     \item \textbf{Institutional responsibility:} What is the institution's responsibility to ensure that \gls{DiVA} records accurately identify relevant \glspl{SDG} and \gls{SSIF} categories --- and to provide calibrated tools, clear guidance, and quality checks rather than shifting the full burden onto individual authors?
 \end{enumerate}
-                                            
+\clearpage
+\section{Why is the problem so hard?}
+\label{sec:difficultiesEvenForHuman}
+
+Human-assigned \glspl{SDG} and \gls{SSIF} subject codes vary across scholarly publications because disagreement depends heavily on how raw agreement versus multi-label overlap is measured, whether raters are experts or novices, how many candidate labels exist (17 \glspl{SDG} versus dozens or hundreds of \gls{SSIF} categories), and how interdisciplinary the text is.
+
+\subsection{Human Disagreement on SDGs}
+\begin{itemize}
+    \item \textbf{Substantial disagreement is common in practice:} In multi-label or multi-rater \gls{SDG} mapping, raters frequently diverge on secondary or borderline goals. For example, in an evidence-synthesis mapping study on \gls{SDG}-3 involving manual human assessment alongside database mappings across 204 journal articles, full concurrence across all four raters (three databases and a human) occurred on \qty{52}{\percent} of items (leaving \qty{48}{\percent} with at least one disagreement), with pairwise raw agreement around \qtyrange{68}{76}{\percent} and Light's $\kappa \approx 0.34$ (\ie minimal agreement)~\cite{pilla_cracking_2025}.
+
+    \item \textbf{Expert vs.\ novice / multi-label variation:} In a climate-policy \gls{SDG} annotation benchmark, \citeauthor{spokoyny_aligning_2024}~\cite{spokoyny_aligning_2024} report pairwise Cohen's $\kappa$ values of \num{0.629} and \num{0.524} between an expert and two novice annotators, and multi-label Jaccard overlap across human annotators is likewise well below \qty{100}{\percent} because two readers often select overlapping --- but non-identical --- sets of goals when a text spans multiple themes. Note that this study used policy documents rather than theses as source material.
+\end{itemize}
+
+My earlier study of \gls{SDG} assignments found more than \qty{13}{\percent} errors (with \num{42} case studies across \num{330} theses). Note that this is a lower bound, as multiple occurrences of the same error type were not entered as additional case studies.
+
+\subsection{Little Published Baseline Data for SSIF}
+\begin{itemize}
+    \item Unlike crowd-annotated \gls{SDG} benchmarks (such as OSDG-CD), \gls{SSIF} is a hierarchical disciplinary classification with \textbf{no widely published inter-coder disagreement benchmark} across independent human indexers on theses.
+
+    \item In repository practice, a single author (or a single librarian or cataloger) normally assigns \gls{SSIF} codes once rather than having multiple independent human coders double-label the same thesis. Where human subject classification has been studied in library and indexing research more broadly, disagreement rises with \textbf{taxonomy depth and granularity} (finer codes lead to more boundary splits) and \textbf{interdisciplinarity} (theses straddling two fields or methods).
+\end{itemize}
+
+My earlier study of \gls{SSIF} category assignments showed more than \qty{2}{\percent} errors (with \num{7} case studies of issues across \num{330} theses). Note that this is a lower bound, as multiple occurrences of the same error type were not entered as additional case studies.
+
+\subsection{Disagreement is likely}
+
+There is no fixed $x\%$ disagreement constant:
+\begin{enumerate}
+    \item \textbf{Multi-label ambiguity and taxonomy granularity:} Two knowledgeable humans often disagree on secondary \glspl{SDG} or fine-grained (5-digit vs.\ 3-digit) \gls{SSIF} codes on interdisciplinary work.
+
+    \item \textbf{Metric dependence:} Raw agreement on individual binary goal presence is inflated by frequent \enquote{not applicable} pairs, whereas exact-set agreement on multi-label assignments is substantially lower.
+
+    \item \textbf{Implication for \qty{95}{\percent} accuracy targets:} Because even human annotators do not achieve \qty{100}{\percent}---and often show substantial variance on borderline cases---treating a single human label set as an infallible \qty{100}{\percent} gold standard overstates the practical value of chasing \qty{95}{\percent}+ automated match rates against any single rater.
+\end{enumerate}
 
 
 \clearpage
@@ -524,7 +557,7 @@ For a thesis with author-assigned \gls{SDG} set $G$ and auto-inserted suggestion
 \subsubsection[Bilingual Metadata and Multi-Label Behavior]{Bilingual Metadata and Multi-Label Behavior}
 \label{sec:bilingualAndMultilabelBehavior}
 
-Because theses often map to multiple \gls{SDG} targets or provide both English and Swedish metadata, \gls{SDG} auto-insertion exhibits a sharp precision--recall trade-off between the two classifiers:
+Because theses often map to \textbf{multiple} \gls{SDG} targets or provide both English and Swedish metadata, \gls{SDG} auto-insertion exhibits a sharp precision--recall trade-off between the two classifiers:
 \begin{enumerate}
     \item \textbf{OpenAlex ($\text{score} \ge 0.4$):} Higher micro precision (\qty{68.4}{\percent}, $\overline{\text{Del}} = \num{0.442}$ per thesis) but lower recall (\qty{46.1}{\percent}, $\overline{\text{Add}} = \num{1.121}$ per thesis), yielding \num{1.564} total edits/thesis (down from \num{2.079} manual entries) and performing particularly strongly on goals such as \gls{SDG}~3 (\qty{95.5}{\percent} P), \gls{SDG}~5 (\qty{100.0}{\percent} P), and \gls{SDG}~11 (\qty{89.9}{\percent} P), while missing \glspl{SDG}~15 and~17 (\qty{0.0}{\percent} R) and over-predicting \gls{SDG}~16 (\qty{8.7}{\percent} P).
     
@@ -793,54 +826,53 @@ This section presents recommendations based on observations from this study to i
 
 \subsection{For Authors (Doctoral Candidates), Supervisors, and Evaluators}
 
-\begin{recommendation}[Examine the tool-suggested SDGs and SSIF categories throughout the thesis process]
+\begin{recommendation}[Review tool-suggested SDGs and SSIF categories throughout the thesis process]
 \label{rec:earlyAndRegularThought}
 
-Rather than considering the \glspl{SDG} and \gls{SSIF} categories only at the time you are entering your thesis metadata in \gls{DiVA}, look at the tools' suggestions as you progress through your thesis project. This gives you a chance to reflect upon the Swedish higher-education legal directives (such as the Higher Education Act / \foreignlanguage{swedish}{Högskolelagen} sustainability mandate and degree objectives) and how your work could contribute to the \glspl{SDG}. It also helps to reflect upon how your research contributes to relevant \gls{SSIF} categories.
+Review suggested \glspl{SDG} and \gls{SSIF} categories as your thesis progresses rather than waiting until \gls{DiVA} submission. Early engagement supports reflection on Swedish higher-education legal directives (such as the Higher Education Act / \foreignlanguage{swedish}{Högskolelagen} sustainability mandate and degree objectives) and clarifies how your work connects to relevant \glspl{SDG} and \gls{SSIF} fields.
 \medskip
 
-\textbf{Surfacing blind spots:} Showing ranked \gls{SSIF} and \gls{SDG} suggestions early in the thesis-writing workflow (rather than as a rushed upload form at the very end) prompts the author and supervisor to ask \enquote{Why did the classifier suggest this field or goal—or why did it miss ours?}
+\textbf{Surfacing blind spots:} Surfacing ranked suggestions during writing rather than at final upload prompts a practical check with your supervisor: \enquote{Why did the tool suggest these goals or fields—or miss ours?}
 \medskip
 
-These are issues that you may want to explicitly discuss with your supervisors both when you are starting and as you are progressing in your studies.
+Revisit these questions with your supervisors both at the start of your project and as it develops.
 \end{recommendation}
 \begin{takeaway}
-Do not treat the identification of relevant \glspl{SDG} and \gls{SSIF} categories as simply \enquote{Box-Checking}.
+Treat \gls{SDG} and \gls{SSIF} selection as substantive reflection rather than \enquote{box-checking}.
 \end{takeaway}
 
-\begin{recommendation}[Aim for Pragmatic Identification]
+\begin{recommendation}[Aim for pragmatic identification]
 \label{rec:pragmaticIdentification}
-Marginal effort rises sharply while marginal utility diminishes when pushing from roughly \qty{70}{\percent} accuracy toward \qty{95}{\percent}, as doing so typically requires resolving ambiguous boundary cases, interdisciplinary assessments, subtle sustainability links, and shifting taxonomy rules (\eg \gls{SSIF} revisions) for relatively small practical gains. Focus on capturing the core \glspl{SDG} and \gls{SSIF} categories that genuinely reflect your thesis rather than agonizing over edge cases.
+Pushing accuracy from roughly \qty{70}{\percent} toward \qty{95}{\percent} demands far more effort for smaller gains, often involving ambiguous boundaries, interdisciplinary topics, subtle sustainability links, and evolving \gls{SSIF} revisions. Prioritize the core \glspl{SDG} and \gls{SSIF} categories that clearly fit your thesis instead of laboring over edge cases.
 \end{recommendation}
 \begin{takeaway}
-Do not agonize over edge-case precision; instead, focus on helping readers find relevant work while avoiding uncritical \texttt{xxx99} \enquote{box-checking}.
+Focus on helping readers find relevant work without agonizing over edge cases or defaulting to \texttt{xxx99} \enquote{box-checking}.
 \end{takeaway}
 
-\begin{recommendation}[Supervisors, Internal Reader, and Grading Committees (Verification \& Auditing)]
+\begin{recommendation}[Verify SDG and SSIF reflection during supervision and examination]
 \label{rec:TakeResponsibility}
-
-If identifying relevant \glspl{SDG} and \gls{SSIF} categories and reflecting on them are part of the degree objectives, they also need to be examined.
+Supervisors, internal readers, and grading committees should check whether the thesis reflects on relevant \glspl{SDG} and \gls{SSIF} categories wherever those expectations align with degree objectives.
 \end{recommendation}
 
 \begin{takeaway}
-Take responsibility for seeing that the author has met the objectives.
+Verify that authors address degree-related reflection objectives rather than treating metadata as an afterthought.
 \end{takeaway}
 
 \subsection{For Tool Developers}
 
-\begin{recommendation}[Try to reduce the author's effort while improving the accuracy of suggestions]
+\begin{recommendation}[Lower author effort and improve suggestion accuracy]
 \label{rec:constantImprovement}
-Given that in 2025, there were \num{3510} total theses (\num{3186} first- and second-cycle theses and \num{324} third-cycle theses) that should report relevant \glspl{SDG} and \gls{SSIF} categories, making the process of the author's selection of relevant \glspl{SDG} and \gls{SSIF} categories effective has a large payoff.
+In 2025, \num{3510} theses (\num{3186} first- and second-cycle theses and \num{324} third-cycle theses) needed \gls{SDG} and \gls{SSIF} classifications, making an efficient selection workflow a high priority.
 \end{recommendation}
 
 \begin{takeaway}
-It is all about effectiveness.
+Focus on practical effectiveness for authors.
 \end{takeaway}
 
-\subsection{For Libraries, Repositories, and Production (Infrastructure)}
-\begin{recommendation}[Ensure that the quality control process for \gls{DiVA} entries verifies the presence and audits the values assigned]
+\subsection{For Libraries, Repositories, and Production Infrastructure}
+\begin{recommendation}[Verify presence and audit assigned SDG and SSIF values in \gls{DiVA}]
 \label{rec:QCtheFields}
-To avoid authors (and others) treating the \glspl{SDG} and \gls{SSIF} categories as simply \enquote{Box-Checking}, quality control, auditing, and feedback are needed for authors, supervisors, and university leadership.
+To prevent \gls{SDG} and \gls{SSIF} selection from becoming superficial \enquote{box-checking}, establish routine quality checks, audits, and feedback loops for authors, supervisors, and university leadership.
 \end{recommendation}
 
 \begin{takeaway}
@@ -851,7 +883,7 @@ If it is not measured, it is likely irrelevant or incorrect!
 \label{sec:universityLeadership}
 \begin{recommendation}[Clarify why identifying relevant \glspl{SDG} and \gls{SSIF} categories is part of the degree requirements]
 \label{rec:clarifyDegreeRequirements}
-Ensure that there is clarity about why identifying relevant \glspl{SDG} and \gls{SSIF} categories and reflecting on them are important and how this is integrated into the examination process.
+Articulate why identifying and reflecting on relevant \glspl{SDG} and \gls{SSIF} categories is an integral part of degree requirements, and ensure examination procedures reflect that expectation.
 \end{recommendation}
 
 \begin{takeaway}
