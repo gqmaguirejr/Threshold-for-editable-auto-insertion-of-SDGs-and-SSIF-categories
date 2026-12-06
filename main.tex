@@ -411,7 +411,7 @@ There is no fixed $x\%$ disagreement constant:
 
     \item \textbf{Metric dependence:} Raw agreement on individual binary goal presence is inflated by frequent \enquote{not applicable} pairs, whereas exact-set agreement on multi-label assignments is substantially lower.
 
-    \item \textbf{Implication for \qty{95}{\percent} accuracy targets:} Because even human annotators do not achieve \qty{100}{\percent}---and often show substantial variance on borderline cases---treating a single human label set as an infallible \qty{100}{\percent} gold standard overstates the practical value of chasing \qty{95}{\percent}+ automated match rates against any single rater.
+    \item \textbf{Implication for \qty{95}{\percent} accuracy targets:} Because even human annotators do not achieve \qty{100}{\percent} --- and often show substantial variance on borderline cases- -- treating a single human label set as an infallible \qty{100}{\percent} gold standard overstates the practical value of chasing \qty{95}{\percent}+ automated match rates against any single rater.
 \end{enumerate}
 
 
@@ -430,7 +430,7 @@ When a tool \textbf{auto-inserts} editable recommendations into a thesis draft (
     \begin{itemize}
     \item \textbf{Moderate-to-high precision ($\gtrsim \num{65}\text{--}\qty{75}{\percent}$ after score/hierarchy gating):}
         \begin{itemize}
-        \item In the previous \gls{SSIF} evaluation, unfiltered precision was suppressed partly because authors often record a single code while multi-label or sibling codes appear as extras. For \textit{editable} pre-fill, 1–2 plausible sibling or cross-referenced codes are low-cost to delete, whereas frequent cross-domain false positives (such as, unrelated branches or low-score \texttt{xxx99} noise) quickly erode the author's trust.
+        \item In the previous \gls{SSIF} evaluation, unfiltered precision was suppressed partly because authors often record a single code while multi-label or sibling codes appear as extras. For \textit{editable} pre-fill, 1–2 plausible sibling or cross-referenced codes are low-cost to delete, whereas frequent cross-domain false positives (such as unrelated branches or low-score \texttt{xxx99} noise) quickly erode the author's trust.
         \end{itemize}
     \end{itemize}
 
@@ -440,7 +440,7 @@ When a tool \textbf{auto-inserts} editable recommendations into a thesis draft (
         \begin{itemize}
         \item \textbf{High-confidence tier:} Auto-insert directly into the draft field.
         \item \textbf{Mid-confidence / ambiguous tier:} Surface as an optional checkbox/comment rather than pre-filling, or require a parent/hierarchical consistency check first.
-        \item \textbf{Low-confidence / abstention tier:} Leave blank (`none`) rather than inserting low-score noise (such as scores $< \num{0.20}$ in SSIF classification).
+        \item \textbf{Low-confidence / abstention tier:} Leave blank (\enquote{none}) rather than inserting low-score noise (such as scores $< \num{0.20}$ in SSIF classification).
         \end{itemize}
     \end{itemize}
 \end{itemize}
@@ -477,11 +477,11 @@ For a thesis with author ground-truth set $G$ and auto-inserted suggestion set $
   \footnotesize
   \caption{Statistics for \glsentryshort{SSIF} assignments}
   \label{tab:ssif_stats}
-  \begin{tabular}{l *{2}{S[table-format=1.2]} *{3}{S[table-format=1.3]} *{2}{S[table-format=1.2]} S[table-format=1.3] *{3}{S[table-format=1.3]} }
+  \begin{tabular}{l *{2}{S[table-format=2.1]} *{3}{S[table-format=1.3]} *{2}{S[table-format=2.1]} S[table-format=1.3] *{3}{S[table-format=1.3]} }
     \toprule
  & \multicolumn{5}{c}{L3}& \multicolumn{3}{c}{L5} & \multicolumn{3}{c}{\textbf{L5 + L3-Parent Gate}}\\
  \cmidrule(lr){2-6}  \cmidrule(lr){7-9}   \cmidrule(lr){10-12}
-{\textbf{Threshold}} & {\textbf{Pre}} & {\textbf{Rec)}} & {\textbf{$\overline{\text{Del}}$}} & {\textbf{$\overline{\text{Add}}$}}  & {\textbf{Total Edits}} & {\textbf{Prec}} &  {\textbf{Rec}} & {\textbf{Total Edits }} & {\textbf{Prec}} & {\textbf{Rec}} & {\textbf{Edits}}\\
+{\textbf{Threshold}} & {\textbf{Pre}} & {\textbf{Rec}} & {\textbf{$\overline{\text{Del}}$}} & {\textbf{$\overline{\text{Add}}$}}  & {\textbf{Total Edits}} & {\textbf{Prec}} &  {\textbf{Rec}} & {\textbf{Total Edits }} & {\textbf{Prec}} & {\textbf{Rec}} & {\textbf{Edits}}\\
  & {\textbf{(\%)}} & {\textbf{(\%)}} &  &   &  & {\textbf{(\%)}} &  {\textbf{(\%)}} & & {\textbf{(\%)}} & {\textbf{(\%)}} & \\
 
     \midrule
@@ -739,10 +739,10 @@ As shown in \Cref{tab:cycle3NumberAndTypeOfTheses} for 2020--2025, because third
 \label{tab:cycle3NumberAndTypeOfTheses}
 \small
   \begin{center}
-    \begin{tabular}{l r S[table-format=4.0]   *{2}S[table-format=3.0]  *{2}S[table-format=3.0] *{2}S[table-format=4.2, round-mode=places,round-precision=1]} % <-- Alignments:
+    \begin{tabular}{l r S[table-format=4.0]   *{2}S[table-format=3.0]  *{2}S[table-format=3.0] S[table-format=2.2,round-mode=places,round-precision=1] S[table-format=2.2,round-mode=places,round-precision=1]}
     \toprule
-    & & \textbf{GRU}& \multicolumn{2}{|c|}{\textbf{Licentiate}}& \multicolumn{2}{|c|}{\textbf{Doctoral}} & \multicolumn{2}{|c|}{\textbf{C/M ratios}}\\
-\textbf{School} & \textbf{Year} & \textbf{Thesis} & \textbf{M} & \textbf{C} & \textbf{M} & \textbf{C} &  \textbf{licentiate} & \textbf{doctoral}\\
+    & & \textbf{GRU}& \multicolumn{2}{c}{\textbf{Licentiate}}& \multicolumn{2}{c}{\textbf{Doctoral}} & \multicolumn{2}{c}{\textbf{C/M ratios}}\\
+\textbf{School} & \textbf{Year} & \textbf{Theses} & \textbf{M} & \textbf{C} & \textbf{M} & \textbf{C} &  \textbf{licentiate} & \textbf{doctoral}\\
 \midrule
 ABE & 2020 & 738 &  & 13 & 9 & 22 &  &  2.44\\
 ABE & 2021 & 715 & 1 & 18 & 9 & 23 &  18 & 2.56\\
@@ -814,7 +814,7 @@ Beyond metadata quality, requiring authors to assign \glspl{SDG} and \gls{SSIF} 
 
 \citeauthor{goddard_automation_2012}~\cite{goddard_automation_2012} examine (via a systematic literature review) automation bias (in this report, referred to as passive acceptance of suggestions, \ie \enquote{box-checking}) in errors of \textit{commission} and \textit{omission} in the context of clinical decision support systems (CDSS). They identify some mitigators of automation bias, including training, user accountability, and a supportive working culture, as well as including confidence levels in the output and providing information versus recommendations. While some suggestions may include confidence information, in the context of assigning \glspl{SDG} and \gls{SSIF} categories, dedicated training seems unlikely unless included in courses on research methodology. Having a supportive working culture depends upon the recommendations in \Cref{rec:clarifyDegreeRequirements,rec:QCtheFields,rec:TakeResponsibility}.
 
-Furthermore, the literature does not provide a direct monetary valuation of \gls{SDG} or \gls{SSIF} accuracy for a university such as \gls{KTH}, instead linking metadata quality to discovery, evaluation, and maintenance costs~\cite{al-hakim_metadata_2007} (also stating that information quality assessments are contextual, intrinsic, and reputational~\cite{al-hakim_metadata_2007}). Crucially, pushing accuracy from roughly \qty{70}{\percent} toward \qty{95}{\percent} exhibits diminishing marginal returns: resolving ambiguous boundary cases and interdisciplinary theses requires disproportionately greater effort while yielding smaller practical gains than eliminating gross omissions or uncritical \texttt{xxx99} box-checking.
+Furthermore, the literature does not provide a direct monetary valuation of \gls{SDG} or \gls{SSIF} accuracy for a university such as \gls{KTH}, instead linking metadata quality to discovery, evaluation, and maintenance costs (also stating that information quality assessments are contextual, intrinsic, and reputational)~\cite{al-hakim_metadata_2007}. Crucially, pushing accuracy from roughly \qty{70}{\percent} toward \qty{95}{\percent} exhibits diminishing marginal returns: resolving ambiguous boundary cases and interdisciplinary theses requires disproportionately greater effort while yielding smaller practical gains than eliminating gross omissions or uncritical \texttt{xxx99} box-checking.
 
 \textbf{To answer Question 3 (Institutional responsibility):}
 As noted in \Cref{rec:clarifyDegreeRequirements,rec:QCtheFields,rec:TakeResponsibility}, there is a need to tie institutional governance, quality-control/auditing, training/guidance, and degree objectives together in order to clarify what the university/repository is responsible for versus what rests on authors, supervisors, and committees.
