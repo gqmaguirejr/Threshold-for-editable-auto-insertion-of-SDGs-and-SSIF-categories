@@ -354,7 +354,7 @@ allcolors=blue,
   }%
 }
 
-\title{Threshold for editable auto-insertion of SDGs and SSIF categories\\[0.2em]\smaller{}Is this worthwhile}
+\title{Threshold for editable auto-insertion of SDGs and SSIF categories\\[0.2em]\smaller{}Is this worthwhile?}
 \author{Gerald Q. Maguire Jr.}
 
 \begin{document}
@@ -364,7 +364,7 @@ allcolors=blue,
 \pagenumbering{roman}
 \setcounter{page}{1}
 \begin{abstract}
-This report concerns a cost-benefit analysis of editable auto-insertion of \glspl{SDG} and/or national subject category assignments for publications at \gls{KTH}. Costs are estimated in terms of expected additions/deletions and compared with author-assigned categories. Examples are taken from third-cycle theses from 2025 to 7 November 2026.
+This report concerns a cost-benefit analysis of editable auto-insertion of \glspl{SDG} and/or national subject category assignments for publications at \gls{KTH}. Costs are estimated in terms of expected additions/deletions and compared with author-assigned categories. Examples are taken from third-cycle theses from 2025 to 7 November 2026. While auto-insertion is not completely reliable, automated suggestions can be made.
 
 
 \end{abstract}
@@ -420,7 +420,7 @@ There is no fixed $x\%$ disagreement constant:
 
     \item \textbf{Metric dependence:} Raw agreement on individual binary goal presence is inflated by frequent \enquote{not applicable} pairs, whereas exact-set agreement on multi-label assignments is substantially lower.
 
-    \item \textbf{Implication for \qty{95}{\percent} accuracy targets:} Because even human annotators do not achieve \qty{100}{\percent} --- and often show substantial variance on borderline cases- -- treating a single human label set as an infallible \qty{100}{\percent} gold standard overstates the practical value of chasing \qty{95}{\percent}+ automated match rates against any single rater.
+    \item \textbf{Implication for \qty{95}{\percent} accuracy targets:} Because even human annotators do not achieve \qty{100}{\percent} --- and often show substantial variance on borderline cases -- treating a single human label set as an infallible \qty{100}{\percent} gold standard overstates the practical value of chasing \qty{95}{\percent}+ automated match rates against any single rater.
 \end{enumerate}
 
 
@@ -478,7 +478,7 @@ For a thesis with author ground-truth set $G$ and auto-inserted suggestion set $
     
     \item \textbf{Additions ($\text{FN} = \vert{}G \setminus P(\tau)\vert{}$):} codes the author must add manually because the classifier missed them.
     
-    \item \textbf{Total Expected Edits:} $(\text{TP} + \text{FP} + \text{FN}) / N_{\text{active}}$ --- note that an unassisted author starting from an empty field makes $\mathbb{E}[\vert{}G\vert{}]$ entries (\num{1.22} at L3; \num{1.35} at L5 in your dataset).
+    \item \textbf{Total Expected Edits:} $(\text{FP} + \text{FN}) / N_{\text{active}}$ --- note that an unassisted author starting from an empty field makes $\mathbb{E}[\vert{}G\vert{}]$ entries (\num{1.22} at L3; \num{1.35} at L5 in your dataset).
 \end{itemize}
 
 \begin{table}[htbp]
@@ -490,7 +490,7 @@ For a thesis with author ground-truth set $G$ and auto-inserted suggestion set $
     \toprule
  & \multicolumn{5}{c}{L3}& \multicolumn{3}{c}{L5} & \multicolumn{3}{c}{\textbf{L5 + L3-Parent Gate}}\\
  \cmidrule(lr){2-6}  \cmidrule(lr){7-9}   \cmidrule(lr){10-12}
-{\textbf{Threshold}} & {\textbf{Pre}} & {\textbf{Rec}} & {\textbf{$\overline{\text{Del}}$}} & {\textbf{$\overline{\text{Add}}$}}  & {\textbf{Total Edits}} & {\textbf{Prec}} &  {\textbf{Rec}} & {\textbf{Total Edits }} & {\textbf{Prec}} & {\textbf{Rec}} & {\textbf{Edits}}\\
+{\textbf{Threshold}} & {\textbf{Prec}} & {\textbf{Rec}} & {\textbf{$\overline{\text{Del}}$}} & {\textbf{$\overline{\text{Add}}$}}  & {\textbf{Total Edits}} & {\textbf{Prec}} &  {\textbf{Rec}} & {\textbf{Total Edits }} & {\textbf{Prec}} & {\textbf{Rec}} & {\textbf{Edits}}\\
  & {\textbf{(\%)}} & {\textbf{(\%)}} &  &   &  & {\textbf{(\%)}} &  {\textbf{(\%)}} & & {\textbf{(\%)}} & {\textbf{(\%)}} & \\
 
     \midrule
@@ -744,7 +744,7 @@ Evaluating automated \gls{SDG} recommendations for interactive pre-filling in a 
 As shown in \Cref{tab:cycle3NumberAndTypeOfTheses} for 2020--2025, because third-cycle output is concentrated in engineering and natural/applied sciences --- and particularly in \glsentryshort{EECS} --- aggregate micro-statistics reflect this institutional composition, making it important to distinguish genuine domain prevalence (\eg \gls{SDG}~9 in engineering/infrastructure or \gls{SDG}~11 in built-environment/urban work) from classifier over-triggering when setting sufficiency rules. (See \Cref{itm:overGeneration} in \Cref{sec:bilingualAndMultilabelBehavior}.)
 
 \begin{table}[!ht]
-\caption{Theses 2020--2025. 'C' = Compilation type thesis and 'M' = monograph type of thesis.}
+\caption{Theses 2020--2025. 'C' = Compilation type thesis and 'M' = monograph type of thesis. The \enquote{GRU} column heading indicates number of first- and second-cycle theses.}
 \label{tab:cycle3NumberAndTypeOfTheses}
 \small
   \begin{center}
@@ -796,7 +796,7 @@ SCI & 2025 & 483 &  & 7 & 1 & 68 &  &  68\\
 \section{Potential way to provide the user with suggestions}
 \label{sec:providingSuggestions}
 
-Two GitHub workflows have been introduced to provide the author with suggestions for \gls{SSIF} codes (see \Cref{sec:SSSIFworkflow}) and for \glspl{SDG} (see \Cref{sec:SDGworkflow}). In both workflows, the user needs to manually copies their choices into their \fname{custom\_configuration.tex} file. In this way, automation will \textbf{not} overwrite their choices, and we preserve this file as the single source of truth.
+Two GitHub workflows have been introduced to provide the author with suggestions for \gls{SSIF} codes (see \Cref{sec:SSSIFworkflow}) and for \glspl{SDG} (see \Cref{sec:SDGworkflow}). In both workflows, the user needs to manually copy their choices into their \fname{custom\_configuration.tex} file. In this way, automation will \textbf{not} overwrite their choices, and we preserve this file as the single source of truth.
 
 \textbf{NB} As these are GitHub workflows, use of them assumes that \first the author is comfortable using GitHub and \Second that the author has created a GitHub repository for their project and connected it to their Overleaf project.
 
@@ -828,7 +828,7 @@ In order to minimize box-checking while providing help to the user, the automati
 \end{lstlisting}
 
 First run the workflow \enquote{Compile LuaLaTeX Documents} on \fname{examplethesis.tex} to produce the file \fname{artifacts/fordiva.json}. 
-Next use the new workflow \enquote{Generate National Subject Categories Suggestions} (realized in the \gls{YAML} file \fname{generate-nationalsubjectcategories.yml}). If you manually trigger this workflow, it utilizes the \fname{artifacts/fordiva.json} and produces a set of artifacts that can be downloaded from the file \fname{nationalsubjectcategories-suggestions.zip}. This zip file will contain several files:
+Next use the new workflow \enquote{Generate National Subject Categories Suggestions} (realized in the \gls{YAML} file \fname{generate-nationalsubjectcategories.yml}). If you manually trigger this workflow, it utilizes the \fname{artifacts/fordiva.json} and produces a set of artifacts that can be downloaded as \fname{nationalsubjectcategories-suggestions.zip}. This zip file will contain several files:
 
 % the complexity below is due to the TeX Live 2026 breaking of enumitem, supposedly this has been fixed later in 2026, but it is not yet in the Overleaf image
 \newlength{\fnamewidth}
@@ -852,7 +852,7 @@ Next use the new workflow \enquote{Generate National Subject Categories Suggesti
 \Needspace*{20\baselineskip}
 \begin{lstlisting}[language=Markdown, escapechar=|, breaklines=true,
     postbreak=\usebox{\lstbreakbox}, basicstyle=\footnotesize,
-    caption={Markdown produced from fordiva.json from the template}, label=lst:ssifForTemplateJSON]
+    caption={Markdown for SSIF produced from fordiva.json from the template}, label=lst:ssifForTemplateJSON]
 ### SSIF Category Suggestions (`\nationalsubjectcategories`)
 - **Source file:** `artifacts/fordiva.json`
 - **Output file:** `generated/nationalsubjectcategories.tex` (commented suggestions for manual review)
@@ -892,7 +892,7 @@ Review and copy desired codes into `custom\_configuration.tex` (from `generated/
 \subsection{SDGs}
 \label{sec:SDGworkflow}
 
-Similar to generating suggestions of \gls{SSIF} code, one can use a workflow to suggest \glspl{SDG}. The user manually copies their choice of \glspl{SDG} into their \fname{custom\_configuration.tex}.
+Similar to generating suggestions for \gls{SSIF} codes, one can use a workflow to suggest \glspl{SDG}. The user manually copies their choice of \glspl{SDG} into their \fname{custom\_configuration.tex}.
 
 First run the workflow \enquote{Compile LuaLaTeX Documents} on \fname{examplethesis.tex} to produce the file \fname{artifacts/fordiva.json}. 
 Next use the new workflow \enquote{Generate SDG Suggestions} (realized in the \gls{YAML} file \fname{generate-SDG-suggestions.yml}). If you manually trigger this workflow, it utilizes the \fname{artifacts/fordiva.json} and produces a set of artifacts that can be downloaded from the file \fname{sdg-suggestions}. This zip file will contain several files:
@@ -908,16 +908,42 @@ Next use the new workflow \enquote{Generate SDG Suggestions} (realized in the \g
     align=right,
     noitemsep
 ]
-    \item[sdgs.tex] A \LaTeX{} file with suggestions.
+    \item[sdgs.tex] A \LaTeX{} file with suggestions (see \Cref{lst:sdgForTemplateJSON}).
     \item[sdg\_verbose\_report.txt] A textual report file of the output produced by \linebreak[4]\fname{sdg\_classifier\_dual\_language.py}.
     \item[summary.md] A summary in Markdown format (this is shown by GitHub as the result of the workflow)
 \end{description}
 
-\Cref{fig:actualSDGMarkdown} show the results when using the \fname{fordiva.json} from the template. As the title, subtitle, keywords, and abstract are only for illustration and not an actual thesis, the suggested \glspl{SDG} subject codes are rather nonsensical. Clicking on the file link shown at the bottom of \Cref{fig:actualSDGMarkdown} will download the file \fname{sdg-suggestions.zip}. Note that the program utilizes the English and Swedish titles, keywords, and abstracts (if they are available in the \fname{artifacts/fordiva.json} file) together with a number of methods to try to identify relevant \glspl{SDG}.
+\Cref{lst:sdgForTemplateJSON} and \Cref{fig:actualSDGMarkdown} shows the results when using the \fname{fordiva.json} from the template. As the title, subtitle, keywords, and abstract are only for illustration and not an actual thesis, the suggested \glspl{SDG} subject codes are rather nonsensical. Clicking on the file link shown at the bottom of \Cref{fig:actualSDGMarkdown} will download the file \fname{sdg-suggestions.zip}. Note that the program utilizes the English and Swedish titles, keywords, and abstracts (if they are available in the \fname{artifacts/fordiva.json} file) together with a number of methods to try to identify relevant \glspl{SDG}.
+
+\Needspace*{20\baselineskip}
+\begin{lstlisting}[language=Markdown, escapechar=|, breaklines=true,
+    postbreak=\usebox{\lstbreakbox}, basicstyle=\footnotesize,
+    caption={Example of sdgs.tex produced from fordiva.json from the template}, label=lst:sdgForTemplateJSON]
+% Suggested UN Sustainable Development Goals (review and copy desired SDG numbers into custom_configuration.tex)
+% Generated as comments only; custom_configuration.tex remains the single source of truth.
+%
+% \SDGs{1}
+%
+% Verbose classifier trace (matched lexical cues and scores):
+%   =================================================================
+%   ==> Dual-Language SDG Classification Report: fordiva.json
+%   Match Vector (SDG 1 - 17):
+%   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+%   
+%   Assigned value in JSON: "XXX, XXX"
+%   
+%   Top Keyword Matching Goals:
+%     (No significant keyword matches found)
+%   -----------------------------------------------------------------
+%   Note: Top 3 inferred keywords (min hits >= 2).
+%   Suggested 'SDGs' value: "None"
+%   =================================================================
+
+\end{lstlisting} 
 
 \begin{figure}[!ht]
   \begin{center}
-    \includegraphics[width=0.95\textwidth]{Figures/SSIF-markdown-exampleA.png}
+    \includegraphics[width=0.95\textwidth]{Figures/SDG-markdown-exampleA.png}
   \end{center}
   \caption{The actual SDG Markdown as seen in a browser window. The file link has been highlighted.}
   \label{fig:actualSDGMarkdown}
@@ -939,8 +965,10 @@ Several methodological, workflow, and corpus limitations bound the interpretatio
 
   \item \textbf{Limited end-to-end repository evidence:} While prior bibliometric studies quantify how classifier choice alters aggregate counts/rankings, empirical studies directly measuring how editable pre-fills change author time-on-task versus passive rubber-stamping in institutional repositories remain limited.
 
-  \item \textbf{Two GitHub workflows and Python scripts are utilized; hence, the author is assumed to be comfortable using GitHub \textit{or} Python.} Note that the use of \enquote{\textit{or}} is intentional as one can use the GitHub workflows without knowing Python \textit{or} one can directly use the Python scripts.
+  \item \textbf{Tooling prerequisite: Using the GitHub workflows requires connecting Overleaf to GitHub, while running the scripts locally requires a Python environment.} Therefore, the author is assumed to be comfortable using GitHub \textit{or} Python. Note that the use of \enquote{\textit{or}} is intentional as one can use the GitHub workflows without knowing Python \textit{or} one can directly use the Python scripts.
 \end{enumerate}
+
+\textbf{NB:} The automation is currently only in my testing version of the third-cycle thesis template (\url{https://github.com/gqmaguirejr/KTH-3rd-cycle-template-restructured--testing/}).
 
 \clearpage
 
@@ -951,7 +979,7 @@ Beyond metadata quality, requiring authors to assign \glspl{SDG} and \gls{SSIF} 
 
 \textbf{To answer Question 1 (Author benefit):} Due to \textit{infrequent / once-per-degree-cycle lookup} by authors (versus frequent users) and \textit{periodic \gls{SSIF} taxonomy revisions} (such as the \gls{SSIF} 2025 revision), \Cref{sec:timeEstimates} estimated several to about \num{15}--\num{30}+ minutes per classification scheme, with a reduction to \textbf{\num{30}~seconds to a few minutes} to verify pre-filled items, delete unwanted ones (low effort, $\overline{\text{Del}}$), and look up only missed items ($\overline{\text{Add}}$) --- provided the author actually inspects them rather than rubber-stamping.
 
-Two GitHub workflows have been introduced to help authors, but use of them requires that the author consider the suggestions that are made and decide which of any of these suggestions are relevant and then manually insert them into their \fname{custom\_configuration.tex} file.
+While auto-insertion is not completely reliable, automated suggestions can be made. Two GitHub workflows have been introduced to help authors, but use of them requires that the author consider the suggestions that are made and decide which, if any, of these suggestions are relevant and then manually insert them into their \fname{custom\_configuration.tex} file.
 
 \textbf{To answer Question 2 (Downstream benefit):}
 \citeauthor{armitage_mapping_2020}~\cite{armitage_mapping_2020} and \citeauthor{wulff_using_2024}~\cite{wulff_using_2024} show that precision/recall trade-offs do not merely change table cells --- they alter institutional \gls{SDG} profiles, rankings, and discovery completeness versus precision.
@@ -1020,7 +1048,7 @@ In 2025, \num{3510} theses (\num{3186} first- and second-cycle theses and \num{3
 \end{recommendation}
 
 \begin{takeaway}
-Focus on practical effectiveness for authors.
+Focus on practical effectiveness for authors. Tool developers should add gating of 5-digit \gls{SSIF} codes on 3-digit parents, applying goal-specific \gls{SDG} hit thresholds, and identify matched lexical terms and report confidence scores.
 \end{takeaway}
 
 \subsection{For Libraries, Repositories, and Production Infrastructure}
