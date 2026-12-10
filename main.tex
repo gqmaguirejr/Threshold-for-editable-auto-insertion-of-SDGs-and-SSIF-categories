@@ -316,6 +316,15 @@ allcolors=blue,
       {’}{{\char13}}1,
 }
 
+\lstdefinelanguage{Markdown}{
+  morecomment=[l]{\#},           % Highlight headings starting with #
+  morestring=[b]`,               % Highlight inline code in backticks
+  morestring=[b]",               % Highlight double-quoted strings
+  moredelim=[s][\bfseries]{**}{**}, % Bold text
+  moredelim=[s][\itshape]{*}{*},    % Italic text
+  moredelim=[s][\color{blue}]{[}{]} % Link text
+}
+
 \newcommand{\ssifcode}[1]{\num[group-digits=none]{#1}}
 
 \makeglossaries
@@ -783,6 +792,94 @@ SCI & 2025 & 483 &  & 7 & 1 & 68 &  &  68\\
   \end{center}
 \end{table}
 \FloatBarrier
+\clearpage
+\section{Potential way to provide the user with suggestions}
+\label{sec:providingSuggestions}
+
+In order to minimize box-checking while providing help to the user, the automation generates a set of suggestions in \fname{generated/nationalsubjectcategories.tex}, as shown in \Cref{lst:ssifSuggestions}. The user manually copies their choice of 5-digit \gls{SSIF} codes into their \fname{custom\_configuration.tex}. In this way, automation will not overwrite their choices, and we preserve this file as the single source of truth.
+
+\begin{lstlisting}[language={[LaTeX]{TeX}}, escapechar=|, breaklines=true,
+    postbreak=\usebox{\lstbreakbox}, basicstyle=\footnotesize,
+    caption={Suggested 5-digit SSIF codes}, label=lst:ssifSuggestions]
+% Suggested 5-digit SSIF codes (review and copy desired codes into custom_configuration.tex)
+%
+% \nationalsubjectcategories{
+%   20403, % Swepub API (L5): Polymer Technologies [score=0.41]
+%   10406, % Swepub API (L5): Polymer Chemistry [score=0.35]
+%   10403, % Swepub API (L5): Materials Chemistry [score=0.11]
+%   20903, % LiU (L5): Bio Materials [score=0.0146]
+%   20403, % LiU (L5): Polymer Technologies [score=0.0112]
+%   10406, % LiU (L5): Polymer Chemistry [score=0.0099]
+%   20503, % LiU (L5): Paper, Pulp and Fiber Technology [score=0.0091]
+%   10499, % LiU (L5): Other Chemistry Topics [score=0.0075]
+% }
+%
+% Reference 3-digit groups (for context / fallback if L5 abstains):
+%   204 (Swepub L3: Chemical Engineering [0.66]), 104 (Swepub L3: Chemical Sciences [0.61])
+%   209 (LiU L3: Industrial Biotechnology [0.0146]), 204 (LiU L3: Chemical Engineering [0.0112]),
+%   104 (LiU L3: Chemical Sciences [0.0099]), 205 (LiU L3: Materials Engineering [0.0091])
+\end{lstlisting}
+
+First run the workflow \enquote{Compile LuaLaTeX Documents} on \fname{examplethesis.tex} to produce the file \fname{artifacts/fordiva.json}. 
+Next use the new workflow \enquote{Generate National Subject Categories Suggestions} (realized in the \gls{YAML} file \fname{generate-nationalsubjectcategories.yml}). If you manually trigger this workflow, it utilizes the \fname{artifacts/fordiva.json} and produces a set of artifacts that can be downloaded from the file \fname{nationalsubjectcategories-suggestions.zip}. This zip file will contain several files:
+
+% the complexity below is due to the TeX Live 2026 breaking of enumitem, supposedly this has been fixed later in 2026, but it is not yet in the Overleaf image
+\newlength{\fnamewidth}
+\settowidth{\fnamewidth}{\textbf{nationalsubjectcategories.tex}}
+
+\begin{description}[
+    labelwidth=\fnamewidth,
+    labelsep=1em,
+    leftmargin=\dimexpr\fnamewidth+1em\relax,
+    align=right,
+    noitemsep
+]
+    \item[nationalsubjectcategories.tex] A \LaTeX{} file similar to that shown above.
+    \item[comparison\_report.txt] A textual report file of the output produced by \linebreak[4]\fname{compare\_hsv\_with\_swepub\_classify.py}.
+    \item[summary.md] A summary in Markdown format (this is shown by GitHub as the result of the workflow)
+    \item[ssif\_suggestions.json] A \gls{JSON} file with the \gls{SSIF} category codes.
+\end{description}
+
+\Cref{lst:ssifForTemplateJSON} and \Cref{fig:actualMarkdown} show the results when using the \fname{fordiva.json} from the template. As the title, subtitle, keywords, and abstract are only for illustration and not an actual thesis, the suggested \gls{SSIF} subject codes are rather nonsensical.
+\begin{lstlisting}[language=Markdown, escapechar=|, breaklines=true,
+    postbreak=\usebox{\lstbreakbox}, basicstyle=\footnotesize,
+    caption={Markdown produced from fordiva.json from the template}, label=lst:ssifForTemplateJSON]
+### SSIF Category Suggestions (`\nationalsubjectcategories`)
+- **Source file:** `artifacts/fordiva.json`
+- **Output file:** `generated/nationalsubjectcategories.tex` (commented suggestions for manual review)
+
+#### Draft (`artifacts/fordiva.json`) — This is the title in the language of the thesis: A subtitle in the language of the thesis
+- **Current metadata:** `ddddd, ddddd`
+
+| 5-Digit Code | Description | Swepub L5 Score | LiU L5 Score |
+|---:|:---|---:|---:|
+| `30599` | Other Medical and Health Sciences not elsewhere specified | — | 0.0063 |
+| `60301` | Philosophy | — | 0.0060 |
+| `50101` | Psychology (Excluding Applied Psychology) | — | 0.0043 |
+| `20202` | Control Engineering | — | 0.0040 |
+| `50102` | Applied Psychology | — | 0.0036 |
+
+Review and copy desired codes into `custom\_configuration.tex` (from `generated/nationalsubjectcategories.tex`):
+```latex
+% \nationalsubjectcategories{
+%   30599, % LiU (L5): Other Medical and Health Sciences not elsewhere specified [score=0.0063]
+%   60301, % LiU (L5): Philosophy [score=0.0060]
+%   50101, % LiU (L5): Psychology (Excluding Applied Psychology) [score=0.0043]
+%   20202, % LiU (L5): Control Engineering [score=0.0040]
+%   50102, % LiU (L5): Applied Psychology [score=0.0036]
+% }
+```
+*Reference L3 context — Swepub:* 102 (0.13) | *LiU:* 305 (0.006), 603 (0.006), 501 (0.004), 202 (0.004)
+\end{lstlisting}
+
+\begin{figure}[!ht]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{Figures/SSIF-markdown-exampleA.png}
+  \end{center}
+  \caption{The actual Markdown as seen in a browser window.}
+  \label{fig:actualMarkdown}
+\end{figure}
+
 \clearpage
 \section{Limitations}
 \label{sec:limitations}
