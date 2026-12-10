@@ -796,7 +796,14 @@ SCI & 2025 & 483 &  & 7 & 1 & 68 &  &  68\\
 \section{Potential way to provide the user with suggestions}
 \label{sec:providingSuggestions}
 
-In order to minimize box-checking while providing help to the user, the automation generates a set of suggestions in \fname{generated/nationalsubjectcategories.tex}, as shown in \Cref{lst:ssifSuggestions}. The user manually copies their choice of 5-digit \gls{SSIF} codes into their \fname{custom\_configuration.tex}. In this way, automation will not overwrite their choices, and we preserve this file as the single source of truth.
+Two GitHub workflows have been introduced to provide the author with suggestions for \gls{SSIF} codes (see \Cref{sec:SSSIFworkflow}) and for \glspl{SDG} (see \Cref{sec:SDGworkflow}). In both workflows, the user needs to manually copies their choices into their \fname{custom\_configuration.tex} file. In this way, automation will \textbf{not} overwrite their choices, and we preserve this file as the single source of truth.
+
+\textbf{NB} As these are GitHub workflows, use of them assumes that \first the author is comfortable using GitHub and \Second that the author has created a GitHub repository for their project and connected it to their Overleaf project.
+
+\subsection{SSIF codes}
+\label{sec:SSSIFworkflow}
+
+In order to minimize box-checking while providing help to the user, the automation generates a set of suggestions in \fname{generated/nationalsubjectcategories.tex}, as shown in \Cref{lst:ssifSuggestions}. The user manually copies their choice of 5-digit \gls{SSIF} codes into their \fname{custom\_configuration.tex}.
 
 \begin{lstlisting}[language={[LaTeX]{TeX}}, escapechar=|, breaklines=true,
     postbreak=\usebox{\lstbreakbox}, basicstyle=\footnotesize,
@@ -882,6 +889,40 @@ Review and copy desired codes into `custom\_configuration.tex` (from `generated/
   \label{fig:actualMarkdown}
 \end{figure}
 
+\subsection{SDGs}
+\label{sec:SDGworkflow}
+
+Similar to generating suggestions of \gls{SSIF} code, one can use a workflow to suggest \glspl{SDG}. The user manually copies their choice of \glspl{SDG} into their \fname{custom\_configuration.tex}.
+
+First run the workflow \enquote{Compile LuaLaTeX Documents} on \fname{examplethesis.tex} to produce the file \fname{artifacts/fordiva.json}. 
+Next use the new workflow \enquote{Generate SDG Suggestions} (realized in the \gls{YAML} file \fname{generate-SDG-suggestions.yml}). If you manually trigger this workflow, it utilizes the \fname{artifacts/fordiva.json} and produces a set of artifacts that can be downloaded from the file \fname{sdg-suggestions}. This zip file will contain several files:
+
+% the complexity below is due to the TeX Live 2026 breaking of enumitem, supposedly this has been fixed later in 2026, but it is not yet in the Overleaf image
+\newlength{\sdgfnamewidth}
+\settowidth{\sdgfnamewidth}{\textbf{sdg\_verbose\_report.txt}}
+
+\begin{description}[
+    labelwidth=\sdgfnamewidth,
+    labelsep=1em,
+    leftmargin=\dimexpr\sdgfnamewidth+1em\relax,
+    align=right,
+    noitemsep
+]
+    \item[sdgs.tex] A \LaTeX{} file with suggestions.
+    \item[sdg\_verbose\_report.txt] A textual report file of the output produced by \linebreak[4]\fname{sdg\_classifier\_dual\_language.py}.
+    \item[summary.md] A summary in Markdown format (this is shown by GitHub as the result of the workflow)
+\end{description}
+
+\Cref{fig:actualSDGMarkdown} show the results when using the \fname{fordiva.json} from the template. As the title, subtitle, keywords, and abstract are only for illustration and not an actual thesis, the suggested \glspl{SDG} subject codes are rather nonsensical. Clicking on the file link shown at the bottom of \Cref{fig:actualSDGMarkdown} will download the file \fname{sdg-suggestions.zip}. Note that the program utilizes the English and Swedish titles, keywords, and abstracts (if they are available in the \fname{artifacts/fordiva.json} file) together with a number of methods to try to identify relevant \glspl{SDG}.
+
+\begin{figure}[!ht]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{Figures/SSIF-markdown-exampleA.png}
+  \end{center}
+  \caption{The actual SDG Markdown as seen in a browser window. The file link has been highlighted.}
+  \label{fig:actualSDGMarkdown}
+\end{figure}
+
 \clearpage
 \section{Limitations}
 \label{sec:limitations}
@@ -897,6 +938,8 @@ Several methodological, workflow, and corpus limitations bound the interpretatio
   \item \textbf{Infrequent author lookup and unmeasured human behavior:} Most students assign thesis categories only once per degree cycle, incurring substantial unfamiliarity and lookup overhead compared with regular indexers; moreover, edit counts ($\overline{\text{Del}}$ and $\overline{\text{Add}}$) approximate effort without measuring wall-clock lookup time or the risk of uncritical acceptance (\enquote{box-checking}).
 
   \item \textbf{Limited end-to-end repository evidence:} While prior bibliometric studies quantify how classifier choice alters aggregate counts/rankings, empirical studies directly measuring how editable pre-fills change author time-on-task versus passive rubber-stamping in institutional repositories remain limited.
+
+  \item \textbf{Two GitHub workflows and Python scripts are utilized; hence, the author is assumed to be comfortable using GitHub \textit{or} Python.} Note that the use of \enquote{\textit{or}} is intentional as one can use the GitHub workflows without knowing Python \textit{or} one can directly use the Python scripts.
 \end{enumerate}
 
 \clearpage
@@ -907,6 +950,8 @@ Several methodological, workflow, and corpus limitations bound the interpretatio
 Beyond metadata quality, requiring authors to assign \glspl{SDG} and \gls{SSIF} categories serves an important pedagogical purpose: it prompts doctoral candidates to reflect explicitly on the societal and sustainability implications of their work and on the research fields to which their thesis contributes, in keeping with legal directives governing higher education and research. In practice, however, many authors and supervisors treat these fields as a purely administrative box-checking exercise during repository submission, often copying outdated categories from earlier theses or defaulting to generic \texttt{xxx99} (\enquote{Other}) classifications. Well-calibrated, editable suggestions placed inside the thesis workflow can counter this superficial compliance --- not by replacing author judgment, but by surfacing concrete disciplinary and sustainability candidates early enough to stimulate substantive discussion between author and supervisor while avoiding uncritical rubber-stamping.
 
 \textbf{To answer Question 1 (Author benefit):} Due to \textit{infrequent / once-per-degree-cycle lookup} by authors (versus frequent users) and \textit{periodic \gls{SSIF} taxonomy revisions} (such as the \gls{SSIF} 2025 revision), \Cref{sec:timeEstimates} estimated several to about \num{15}--\num{30}+ minutes per classification scheme, with a reduction to \textbf{\num{30}~seconds to a few minutes} to verify pre-filled items, delete unwanted ones (low effort, $\overline{\text{Del}}$), and look up only missed items ($\overline{\text{Add}}$) --- provided the author actually inspects them rather than rubber-stamping.
+
+Two GitHub workflows have been introduced to help authors, but use of them requires that the author consider the suggestions that are made and decide which of any of these suggestions are relevant and then manually insert them into their \fname{custom\_configuration.tex} file.
 
 \textbf{To answer Question 2 (Downstream benefit):}
 \citeauthor{armitage_mapping_2020}~\cite{armitage_mapping_2020} and \citeauthor{wulff_using_2024}~\cite{wulff_using_2024} show that precision/recall trade-offs do not merely change table cells --- they alter institutional \gls{SDG} profiles, rankings, and discovery completeness versus precision.
