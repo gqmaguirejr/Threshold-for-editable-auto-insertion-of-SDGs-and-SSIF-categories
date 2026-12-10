@@ -840,7 +840,9 @@ Next use the new workflow \enquote{Generate National Subject Categories Suggesti
     \item[ssif\_suggestions.json] A \gls{JSON} file with the \gls{SSIF} category codes.
 \end{description}
 
-\Cref{lst:ssifForTemplateJSON} and \Cref{fig:actualMarkdown} show the results when using the \fname{fordiva.json} from the template. As the title, subtitle, keywords, and abstract are only for illustration and not an actual thesis, the suggested \gls{SSIF} subject codes are rather nonsensical. Clicking on the file link shown at the bottom of \Cref{fig:actualMarkdown} will download the file \fname{nationalsubjectcategories-suggestions.zip}.
+\Cref{lst:ssifForTemplateJSON} and \Cref{fig:actualMarkdown} show the results when using the \fname{fordiva.json} from the template. As the title, subtitle, keywords, and abstract are only for illustration and not an actual thesis, the suggested \gls{SSIF} subject codes are rather nonsensical. Clicking on the file link shown at the bottom of \Cref{fig:actualMarkdown} will download the file \fname{nationalsubjectcategories-suggestions.zip}. Note that the program queries the Swepub Classifier \gls{API} and \gls{LiU} Library classifier using the English and Swedish titles, keywords, and abstracts (if they are available in the \fname{artifacts/fordiva.json} file).
+
+\Needspace*{20\baselineskip}
 \begin{lstlisting}[language=Markdown, escapechar=|, breaklines=true,
     postbreak=\usebox{\lstbreakbox}, basicstyle=\footnotesize,
     caption={Markdown produced from fordiva.json from the template}, label=lst:ssifForTemplateJSON]
