@@ -9,7 +9,7 @@
 \input{lib/datatool-ldf}
 
 \RequirePackage{comment}
-%\begin{comment}
+\begin{comment}
 %Added the following to support accessibility as per the European Accessibility Act (EAA) and European Standard for Accessibility (EN 301 549)
 % Unfortunately, tagging is not compatible with lstlisting
 \DocumentMetadata{%tagging=on,
@@ -17,7 +17,7 @@
     pdfstandard=ua-2,
     lang=en-US
     }
-%\end{comment}
+\end{comment}
 
 \documentclass{article}
 % Load datatool and babel/polyglossia
@@ -214,7 +214,7 @@ allcolors=blue,
  plainpages=false,
                         % PDF related options
  unicode=true,          % Unicode encoded PDF strings
- pdfencoding=auto,      % for unicode in 
+ pdfencoding=auto,      % for unicode
 }
 
 
@@ -354,8 +354,12 @@ allcolors=blue,
   }%
 }
 
+% set date and time information in ISO format
+\DTMsetstyle{iso}
+
 \title{Threshold for editable auto-insertion of SDGs and SSIF categories\\[0.2em]\smaller{}Is this worthwhile?}
 \author{Gerald Q. Maguire Jr.}
+\date{\DTMtoday}
 
 \begin{document}
 
@@ -364,7 +368,7 @@ allcolors=blue,
 \pagenumbering{roman}
 \setcounter{page}{1}
 \begin{abstract}
-This report concerns a cost-benefit analysis of editable auto-insertion of \glspl{SDG} and/or national subject category assignments for publications at \gls{KTH}. Costs are estimated in terms of expected additions/deletions and compared with author-assigned categories. Examples are taken from third-cycle theses from 2025 to 7 November 2026. While auto-insertion is not completely reliable, automated suggestions can be made.
+This report concerns a cost-benefit analysis of editable auto-insertion of \glspl{SDG} and/or national subject category assignments for publications at \gls{KTH}. Costs are estimated in terms of expected additions/deletions and compared with author-assigned categories. Examples are taken from third-cycle theses from 2025 to 7 November 2026. While auto-insertion is not completely reliable, automated suggestions can be made from which the author can select relevant \glspl{SDG} and/or national subject category assignments and manually add them to their thesis configuration file.
 
 
 \end{abstract}
@@ -378,9 +382,9 @@ This report concerns a cost-benefit analysis of editable auto-insertion of \glsp
 \section{Introduction}
 \label{sec:intro}
 
-My previous studies have examined automating the selection of \glspl{SDG}~\cite{un2015transforming} and \gls{SSIF} categories~\cite{ssif2025}. Performance in both cases is not high enough for full automation; thus, the author must be involved. This report examines the cost--benefit trade-off of providing editable pre-filled suggestions so the author can review, edit, delete, or replace proposed values.
+My previous studies~\cite{maguire2026_observations_sdgs,maguire2026_observations_ssif} have examined automating the selection of \glspl{SDG}~\cite{un2015transforming} and \gls{SSIF} categories~\cite{ssif2025}. Performance in both cases is not (yet) high enough for full automation; thus, the author must be involved. This report examines the cost--benefit trade-off of providing editable suggestions so the author can review, edit, delete, or replace proposed values and manually add them to their thesis \fname{custom\_configuration.tex} file.
 
-The aim is to address three core questions:
+The aim of this report is to address three core questions:
 \begin{enumerate}
     \item \textbf{Author benefit:} Does the author save enough effort (or gain enough guidance) for editable suggestions to be worth reviewing and editing?
     
@@ -396,21 +400,21 @@ Human-assigned \glspl{SDG} and \gls{SSIF} subject codes vary across scholarly pu
 
 \subsection{Human Disagreement on SDGs}
 \begin{itemize}
-    \item \textbf{Substantial disagreement is common in practice:} In multi-label or multi-rater \gls{SDG} mapping, raters frequently diverge on secondary or borderline goals. For example, in an evidence-synthesis mapping study on \gls{SDG}-3 involving manual human assessment alongside database mappings across 204 journal articles, full concurrence across all four raters (three databases and a human) occurred on \qty{52}{\percent} of items (leaving \qty{48}{\percent} with at least one disagreement), with pairwise raw agreement around \qtyrange{68}{76}{\percent} and Light's $\kappa \approx 0.34$ (\ie minimal agreement)~\cite{pilla_cracking_2025}.
+    \item \textbf{Substantial disagreement is common in practice:} In multi-label or multi-rater \gls{SDG} mapping, raters frequently diverge on secondary or borderline goals. For example, in an evidence-synthesis mapping study on \gls{SDG}-3 involving manual human assessment alongside database mappings across 204 journal articles, full concurrence across all four raters (three databases and a human) occurred on \qty{52}{\percent} of items (leaving \qty{48}{\percent} with at least one disagreement), with pairwise raw agreement around \qtyrange{68}{76}{\percent} and Light's $\kappa \approx 0.34$ (\ie minimal agreement)~\cite{pilla_cracking_2025}\footnote{Light's $\kappa$ is computed as the mean of Cohen's $\kappa$ for all possible pairs of raters.}.
 
-    \item \textbf{Expert vs.\ novice / multi-label variation:} In a climate-policy \gls{SDG} annotation benchmark, \citeauthor{spokoyny_aligning_2024}~\cite{spokoyny_aligning_2024} report pairwise Cohen's $\kappa$ values of \num{0.629} and \num{0.524} between an expert and two novice annotators, and multi-label Jaccard overlap across human annotators is likewise well below \qty{100}{\percent} because two readers often select overlapping --- but non-identical --- sets of goals when a text spans multiple themes. Note that this study used policy documents rather than theses as source material.
+    \item \textbf{Expert vs.\ novice / multi-label variation:} In a climate-policy \gls{SDG} annotation benchmark, \citeauthor{spokoyny_aligning_2024}~\cite{spokoyny_aligning_2024} report pairwise Cohen's $\kappa$ values of \num{0.629} and \num{0.524} between an expert and two novice annotators, and multi-label Jaccard overlap (also called the Jaccard index or Intersection over Union) across human annotators is likewise well below \qty{100}{\percent} because two readers often select overlapping --- but non-identical --- sets of goals when a text spans multiple themes. Note that this study used policy documents rather than theses as source material.
 \end{itemize}
 
-My earlier study of \gls{SDG} assignments found more than \qty{13}{\percent} errors (with \num{42} case studies across \num{330} theses). Note that this is a lower bound, as multiple occurrences of the same error type were not entered as additional case studies.
+My earlier study of \gls{SDG} assignments found more than \qty{13}{\percent} errors (with \num{42} case studies across \num{330} theses)~\cite{maguire2026_observations_sdgs}. Note that this is a \textit{lower bound}, as multiple occurrences of the same error type were \textbf{not} entered as additional case studies.
 
 \subsection{Little Published Baseline Data for SSIF}
 \begin{itemize}
-    \item Unlike crowd-annotated \gls{SDG} benchmarks (such as OSDG-CD), \gls{SSIF} is a hierarchical disciplinary classification with \textbf{no widely published inter-coder disagreement benchmark} across independent human indexers on theses.
+    \item Unlike crowd-annotated \gls{SDG} benchmarks (such as OSDG-CD~\cite{osdg_2021_5550238}), \gls{SSIF} is a hierarchical disciplinary classification with \textbf{no widely published inter-coder disagreement benchmark} across independent human indexers on theses.
 
     \item In repository practice, a single author (or a single librarian or cataloger) normally assigns \gls{SSIF} codes once rather than having multiple independent human coders double-label the same thesis. Where human subject classification has been studied in library and indexing research more broadly, disagreement rises with \textbf{taxonomy depth and granularity} (finer codes lead to more boundary splits) and \textbf{interdisciplinarity} (theses straddling two fields or methods).
 \end{itemize}
 
-My earlier study of \gls{SSIF} category assignments showed more than \qty{2}{\percent} errors (with \num{7} case studies of issues across \num{330} theses). Note that this is a lower bound, as multiple occurrences of the same error type were not entered as additional case studies.
+My earlier study of \gls{SSIF} category assignments showed more than \qty{2}{\percent} errors (with \num{7} case studies of issues across \num{330} theses)~\cite{maguire2026_observations_ssif}. Note that this is a \textit{lower bound}, as multiple occurrences of the same error type were not entered as additional case studies.
 
 \subsection{Disagreement is likely}
 
@@ -420,15 +424,18 @@ There is no fixed $x\%$ disagreement constant:
 
     \item \textbf{Metric dependence:} Raw agreement on individual binary goal presence is inflated by frequent \enquote{not applicable} pairs, whereas exact-set agreement on multi-label assignments is substantially lower.
 
-    \item \textbf{Implication for \qty{95}{\percent} accuracy targets:} Because even human annotators do not achieve \qty{100}{\percent} --- and often show substantial variance on borderline cases -- treating a single human label set as an infallible \qty{100}{\percent} gold standard overstates the practical value of chasing \qty{95}{\percent}+ automated match rates against any single rater.
+    \item \textbf{Implication for \qty{95}{\percent}\textsuperscript{+} accuracy targets:} Because even human annotators do not achieve \qty{100}{\percent} --- and often show substantial variance on borderline cases --- treating a single human label set as an infallible \qty{100}{\percent} gold standard overstates the practical value of chasing \qty{95}{\percent}\textsuperscript{+} automated match rates against any single rater.
 \end{enumerate}
 
+Ray Panko's studies of error rates in spreadsheets and other activities show that \qty{100}{\percent} accuracy is unlikely\cite{Pank2014}; thus \qty{95}{\percent}\textsuperscript{+} accuracy is an aspirational goal and is likely to be difficult to achieve --- especially in the context of multiple labels. \Cref{sec:AutoInsertOrNot} (especially \Cref{sec:statisticalBenchmarks}) gives some more achievable statistical goals.
 
 \clearpage
 \section{To make editable auto-insertions or not}
+\label{sec:AutoInsertOrNot}
 When a tool \textbf{auto-inserts} editable recommendations into a thesis draft (rather than acting as a blind final indexer or forcing manual entry from scratch), the statistical bar looks different from strict exact-set evaluation. Because the author reviews and can edit or remove entries before submission, \textbf{recall and top-$k$ inclusion matter much more than strict set-exactness}, provided noise is bounded enough that editing feels helpful rather than tedious.
 
 \subsection{Key Statistical Benchmarks for Editable Auto-Insertion}
+\label{sec:statisticalBenchmarks}
 \begin{itemize}
     \item \textbf{Recall and Top-$k$ Inclusion (Primary Gate):}
     \begin{itemize}
@@ -439,7 +446,7 @@ When a tool \textbf{auto-inserts} editable recommendations into a thesis draft (
     \begin{itemize}
     \item \textbf{Moderate-to-high precision ($\gtrsim \num{65}\text{--}\qty{75}{\percent}$ after score/hierarchy gating):}
         \begin{itemize}
-        \item In the previous \gls{SSIF} evaluation, unfiltered precision was suppressed partly because authors often record a single code while multi-label or sibling codes appear as extras. For \textit{editable} pre-fill, 1–2 plausible sibling or cross-referenced codes are low-cost to delete, whereas frequent cross-domain false positives (such as unrelated branches or low-score \texttt{xxx99} noise) quickly erode the author's trust.
+        \item In the previous \gls{SSIF} evaluation, unfiltered precision was suppressed partly because authors often record a single code while multi-label or sibling codes appear as extras. For \textit{editable} pre-fill, 1--2 plausible sibling or cross-referenced codes are low-cost to delete, whereas frequent cross-domain false positives (such as unrelated branches or low-score \texttt{xxx99} noise) quickly erode the author's trust.
         \end{itemize}
     \end{itemize}
 
@@ -449,7 +456,7 @@ When a tool \textbf{auto-inserts} editable recommendations into a thesis draft (
         \begin{itemize}
         \item \textbf{High-confidence tier:} Auto-insert directly into the draft field.
         \item \textbf{Mid-confidence / ambiguous tier:} Surface as an optional checkbox/comment rather than pre-filling, or require a parent/hierarchical consistency check first.
-        \item \textbf{Low-confidence / abstention tier:} Leave blank (\enquote{none}) rather than inserting low-score noise (such as scores $< \num{0.20}$ in SSIF classification).
+        \item \textbf{Low-confidence / abstention tier:} Leave blank (\enquote{none}) rather than inserting low-score noise (such as scores $< \num{0.20}$ in \gls{SSIF} classification).
         \end{itemize}
     \end{itemize}
 \end{itemize}
@@ -457,18 +464,17 @@ When a tool \textbf{auto-inserts} editable recommendations into a thesis draft (
 
 
 \subsection{Practical Way to Quantify \enquote{Sufficient} using Available Data}
+\label{sec:practicalQuantification}
 \begin{enumerate}
-    \item \textbf{Measure \enquote{Edit Burden} (Expected Edits per Thesis):} Compute $\mathbb{E}[\text{deletions}] + \mathbb{E}[\text{additions}]$ per thesis --- i.e., average \textbf{FP} (codes the author must remove) plus average \textbf{FN} (codes the author must add manually) --- across candidate confidence thresholds (\eg $\ge \num{0.20}$, $\ge \num{0.30}$, $\ge \num{0.50}$).
-
+    \item \textbf{Measure \enquote{Edit Burden} (Expected Edits per Thesis):} Compute $\mathbb{E}[\text{deletions}] + \mathbb{E}[\text{additions}]$ per thesis --- \ie average \textbf{FP} (codes the author must remove) plus average \textbf{FN} (codes the author must add manually) --- across candidate confidence thresholds (\eg $\ge \num{0.20}$, $\ge \num{0.30}$, $\ge \num{0.50}$).
 
     \item \textbf{Evaluate \enquote{Top-$k$ / Oracle Recall} Alongside Strict $F_1$:} Check how often at least one author-assigned code appears in the top $k$ suggestions (or after cross-reference/hierarchy gating), since that directly bounds how often an author has to search the taxonomy from scratch.
 
-
-    \item \textbf{Separate \enquote{Blank Is Fine} from \enquote{Wrong Is Costly}:} Compare abstaining (leaving the field empty for the author to pick) against inserting a false positive, weighting false positives higher if authors tend to accept \mbox{pre-filled} defaults uncritically.
+    \item \textbf{Separate \enquote{Blank Is Fine} from \enquote{Wrong Is Costly}:} Compare abstaining (leaving the field empty for the author to pick) against inserting a false positive, weighting false positives higher if authors tend to accept \mbox{pre-filled} defaults \textit{uncritically}.
 \end{enumerate}
 
 \subsection{SSIF sufficiency}
-Analyzing the \num{2011} record SSIF comparisons (\fname{ssif\_swepub\_comparison\_table-2020.tex}) in terms of \textbf{expected edits per thesis} ($\mathbb{E}[\text{deletions}] + \mathbb{E}[\text{additions}] = \overline{\text{FP}} + \overline{\text{FN}}$), \textbf{recall}, \textbf{precision}, and \textbf{abstention} gives a concrete quantitative basis for deciding when auto-inserting editable SSIF suggestions helps versus hurts.
+Analyzing the \num{2011} record \gls{SSIF} comparisons (\fname{ssif\_swepub\_comparison\_table-2020.tex}) in terms of \textbf{expected edits per thesis} ($\mathbb{E}[\text{deletions}] + \mathbb{E}[\text{additions}] = \overline{\text{FP}} + \overline{\text{FN}}$), \textbf{recall}, \textbf{precision}, and \textbf{abstention} gives a concrete quantitative basis for deciding when auto-inserting editable \gls{SSIF} suggestions helps versus hurts.
 
 \subsubsection[Edit-Burden and Accuracy Across Confidence Thresholds (N is 2011, Active Records)]{Edit-Burden and Accuracy Across Confidence Thresholds ($N = \num{2011}$, Active Records)}
 
@@ -654,7 +660,7 @@ Because there are no empirical stopwatch measurements, any time figures in this 
 \section{External Benchmark Against the OSDG Community Dataset (OSDG-CD)}
 \label{sec:OSDG_CD_Benchmark}
 
-To evaluate how the dual-language rule-based classifier behaves outside KTH technical theses, we benchmarked \texttt{sdg\_classifier\_dual\_language.py} against the OSDG Community Dataset (\texttt{osdg-community-data-v2024-04-01.csv}), a crowd-validated corpus of \num{43025} policy and research text excerpts labeled by volunteers against candidate UN Sustainable Development Goals (SDGs~1--16; SDG~17 has \num{0} entries in this release).
+To evaluate how the dual-language rule-based classifier behaves outside \gls{KTH} technical theses, we benchmarked \texttt{sdg\_classifier\_dual\_language.py} against the OSDG Community Dataset (\texttt{osdg-community-data-v2024-04-01.csv}), a crowd-validated corpus of \num{43025} policy and research text excerpts labeled by volunteers against candidate \gls{UN} \glspl{SDG} (SDGs~1--16; SDG~17 has \num{0} entries in this release).
 
 \subsection{Evaluation Protocol and Dataset Partitioning}
 
@@ -685,11 +691,11 @@ Equally important for metadata auditing is how the classifier treats false or te
 
 \subsection{Per-SDG Performance and Domain Complementarity}
 
-Table~\ref{tab:osdg_cd_per_sdg} reports the per-goal breakdown across all 17~SDGs.
+\Cref{tab:osdg_cd_per_sdg} reports the per-goal breakdown across all 17~\glspl{SDG}.
 
 \begin{table}[htbp]
   \centering
-  \caption{Performance of the dual-language classifier (\texttt{top-k=3}, \texttt{min-hits=2}) on the OSDG Community Dataset (\texttt{v2024-04-01}, $N = \num{43025}$). Because each OSDG-CD row validates a single candidate SDG rather than an exhaustive multi-label set, $\text{Prec}^{*}$ treats valid co-occurring SDGs in Top-3 as non-target hits and represents a conservative lower bound.}
+  \caption{Performance of the dual-language classifier (\texttt{top-k=3}, \texttt{min-hits=2}) on the OSDG Community Dataset (\texttt{v2024-04-01}, $N = \num{43025}$). Because each OSDG-CD row validates a single candidate SDG rather than an exhaustive multi-label set, $\text{Prec}^{*}$ treats valid co-occurring \glspl{SDG} in Top-3 as non-target hits and represents a conservative \textit{lower} bound.}
   \label{tab:osdg_cd_per_sdg}
   \small
   \begin{tabular}{r S[table-format=4.0] S[table-format=2.1] S[table-format=2.1] S[table-format=2.1] S[table-format=2.1] S[table-format=3.0] S[table-format=2.1]}
@@ -721,11 +727,11 @@ Table~\ref{tab:osdg_cd_per_sdg} reports the per-goal breakdown across all 17~SDG
 
 Three structural patterns emerge from \Cref{tab:osdg_cd_per_sdg}:
 \begin{enumerate}
-  \item \textbf{High recall on health, poverty, environmental, and governance goals:} Goals whose policy vocabulary overlaps strongly with UN agenda terminology achieve Top-3 recall between \SI{68.2}{\percent} and \SI{78.1}{\percent}, led by SDG~3 (\SI{78.1}{\percent} Top-3, \SI{73.2}{\percent} Top-1), SDG~1 (\SI{77.9}{\percent}), SDG~14 (\SI{71.5}{\percent}), SDG~16 (\SI{70.0}{\percent}), and SDG~15 (\SI{68.2}{\percent}).
+  \item \textbf{High recall on health, poverty, environmental, and governance goals:} Goals whose policy vocabulary overlaps strongly with \gls{UN} agenda terminology achieve Top-3 recall between \SI{68.2}{\percent} and \SI{78.1}{\percent}, led by \gls{SDG}~3 (\SI{78.1}{\percent} Top-3, \SI{73.2}{\percent} Top-1), \gls{SDG}~1 (\SI{77.9}{\percent}), \gls{SDG}~14 (\SI{71.5}{\percent}), \gls{SDG}~16 (\SI{70.0}{\percent}), and \gls{SDG}~15 (\SI{68.2}{\percent}).
   
-  \item \textbf{Strict resistance to false positives on technical goals:} On volunteer-rejected excerpts, technical goals exhibit near-zero false-positive rates—SDG~7 at \SI{1.4}{\percent}, SDG~9 at \SI{1.8}{\percent}, and SDG~13 at \SI{2.9}{\percent}—confirming that the domain-specific engineering terms added to the auxiliary lexicon do not trigger spurious matches on non-relevant policy prose.
+  \item \textbf{Strict resistance to false positives on technical goals:} On volunteer-rejected excerpts, technical goals exhibit near-zero false-positive rates --- \gls{SDG}~7 at \SI{1.4}{\percent}, \gls{SDG}~9 at \SI{1.8}{\percent}, and \gls{SDG}~13 at \SI{2.9}{\percent} --- confirming that the domain-specific engineering terms added to the auxiliary lexicon do not trigger spurious matches on non-relevant policy prose.
   
-  \item \textbf{Corpus-register divergence on SDG~9 (\SI{20.5}{\percent} Top-3 recall):} Whereas KTH doctoral and master's theses focus on hardware, telecommunications, metallurgy, computational mechanics, and transport infrastructure, OSDG-CD excerpts for SDG~9 are drawn predominantly from macro-economic development reports emphasizing industrialization policy, SME credit access, and institutional innovation ecosystems. This register divergence explains the inverse behavior observed in our repository audit: OpenAlex and OSDG frequently abstain or under-recall on dense engineering and built-environment theses (\glspl{SDG}~9 and~11) where the dual-language classifier succeeds, while OSDG-CD's policy-oriented SDG~9 excerpts omit the technical nomenclature targeted by our engineering lexicon.
+  \item \textbf{Corpus-register divergence on \gls{SDG}~9 (\SI{20.5}{\percent} Top-3 recall):} Whereas \gls{KTH} doctoral and master's theses focus on hardware, telecommunications, metallurgy, computational mechanics, and transport infrastructure, OSDG-CD excerpts for \gls{SDG}~9 are drawn predominantly from macro-economic development reports emphasizing industrialization policy, SME credit access, and institutional innovation ecosystems. This register divergence explains the inverse behavior observed in our repository audit: OpenAlex and OSDG frequently abstain or under-recall on dense engineering and built-environment theses (\glspl{SDG}~9 and~11) where the dual-language classifier succeeds, while OSDG-CD's policy-oriented \gls{SDG}~9 excerpts omit the technical nomenclature targeted by our engineering lexicon.
 \end{enumerate}
 
 \subsection{Institutional Subject Concentration, OpenAlex Under-Recall, and Asymmetric Edit Weighting}
@@ -734,7 +740,7 @@ Three structural patterns emerge from \Cref{tab:osdg_cd_per_sdg}:
 Evaluating automated \gls{SDG} recommendations for interactive pre-filling in a technical university repository requires distinguishing genuine institutional research concentration from lexical over-triggering:
 
 \begin{itemize}
-  \item \textbf{Genuine Prevalence of \glspl{SDG}~9 and~11 Across EECS, ABE, ITM, and SCI:} Because KTH doctoral theses are heavily concentrated in \glsxtrfull{EECS}, \glsxtrfull{ABE}, \glsxtrfull{ITM}, and \glsxtrfull{SCI}, industry/innovation/infrastructure (\gls{SDG}~9) and sustainable cities/communities (\gls{SDG}~11) are legitimately the two most frequent goals in author-assigned \gls{DiVA} metadata (\num{127} assignments each across $N = \num{330}$ theses). On these two goals, OpenAlex ($\text{score} \ge 0.4$) exhibits conservative recall (\SI{43.3}{\percent} on \gls{SDG}~9 and \SI{55.9}{\percent} on \gls{SDG}~11), whereas the dual-language lexical classifier ($\ge \num{2}$~hits) recovers \SI{92.1}{\percent} and \SI{84.3}{\percent} of author labels, respectively, as well as \SI{85.7}{\percent} (\num{84}/\num{98}) and \SI{91.1}{\percent} (\num{72}/\num{79}) of OpenAlex's own positive predictions.
+  \item \textbf{Genuine Prevalence of \glspl{SDG}~9 and~11 Across EECS, ABE, ITM, and SCI:} Because \gls{KTH} doctoral theses are heavily concentrated in \glsxtrfull{EECS}, \glsxtrfull{ABE}, \glsxtrfull{ITM}, and \glsxtrfull{SCI}, industry/innovation/infrastructure (\gls{SDG}~9) and sustainable cities/communities (\gls{SDG}~11) are legitimately the two most frequent goals in author-assigned \gls{DiVA} metadata (\num{127} assignments each across $N = \num{330}$ theses). On these two goals, OpenAlex ($\text{score} \ge 0.4$) exhibits conservative recall (\SI{43.3}{\percent} on \gls{SDG}~9 and \SI{55.9}{\percent} on \gls{SDG}~11), whereas the dual-language lexical classifier ($\ge \num{2}$~hits) recovers \SI{92.1}{\percent} and \SI{84.3}{\percent} of author labels, respectively, as well as \SI{85.7}{\percent} (\num{84}/\num{98}) and \SI{91.1}{\percent} (\num{72}/\num{79}) of OpenAlex's own positive predictions.
   
   \item \textbf{Distinguishing High-Prevalence Technical Goals from Broad Keyword Triggers (\glspl{SDG}~15--17):} By contrast, \gls{SDG}~15 (Life on Land) appears in only \num{15} author records and \num{2} OpenAlex predictions in the $N = \num{330}$ thesis sample, yet receives \num{30} lexical hits (\SI{13.3}{\percent} precision and \SI{26.7}{\percent} recall against author labels; \SI{6.7}{\percent} precision against OpenAlex). Anchoring threshold tuning against author-assigned counts rather than OpenAlex counts preserves high recall on core engineering and urban goals (\glspl{SDG}~9 and~11) while targeting stricter hit thresholds or co-occurrence rules at low-precision peripheral goals (\glspl{SDG}~15--17).
   
@@ -796,7 +802,7 @@ SCI & 2025 & 483 &  & 7 & 1 & 68 &  &  68\\
 \section{Potential way to provide the user with suggestions}
 \label{sec:providingSuggestions}
 
-Two GitHub workflows have been introduced to provide the author with suggestions for \gls{SSIF} codes (see \Cref{sec:SSSIFworkflow}) and for \glspl{SDG} (see \Cref{sec:SDGworkflow}). In both workflows, the user needs to manually copy their choices into their \fname{custom\_configuration.tex} file. In this way, automation will \textbf{not} overwrite their choices, and we preserve this file as the single source of truth.
+Two GitHub workflows have been introduced to provide the author with suggestions for \gls{SSIF} codes (see \Cref{sec:SSSIFworkflow}) and for \glspl{SDG} (see \Cref{sec:SDGworkflow}). In both workflows, the user needs to manually copy their choices into their \fname{custom\_configuration.tex} file. In this way, automation will \textbf{not} overwrite their choices, and we preserve this configuration file as the single source of truth.
 
 \textbf{NB} As these are GitHub workflows, use of them assumes that \first the author is comfortable using GitHub and \Second that the author has created a GitHub repository for their project and connected it to their Overleaf project.
 
@@ -830,17 +836,14 @@ In order to minimize box-checking while providing help to the user, the automati
 First run the workflow \enquote{Compile LuaLaTeX Documents} on \fname{examplethesis.tex} to produce the file \fname{artifacts/fordiva.json}. 
 Next use the new workflow \enquote{Generate National Subject Categories Suggestions} (realized in the \gls{YAML} file \fname{generate-nationalsubjectcategories.yml}). If you manually trigger this workflow, it utilizes the \fname{artifacts/fordiva.json} and produces a set of artifacts that can be downloaded as \fname{nationalsubjectcategories-suggestions.zip}. This zip file will contain several files:
 
-% the complexity below is due to the TeX Live 2026 breaking of enumitem, supposedly this has been fixed later in 2026, but it is not yet in the Overleaf image
+\begin{comment}
+%\begin{description}[labelwidth=\widthof{\textbf{nationalsubjectcategories.tex}}, leftmargin=!, align=right, noitemsep]
+% the complexity below is due to the TeX Live 2026 breaking of enumitem when doing PDF tagging, supposedly this has been fixed later in 2026, but it is not yet in the Overleaf image or GitHub image
+\end{comment}
 \newlength{\fnamewidth}
 \settowidth{\fnamewidth}{\textbf{nationalsubjectcategories.tex}}
 
-\begin{description}[
-    labelwidth=\fnamewidth,
-    labelsep=1em,
-    leftmargin=\dimexpr\fnamewidth+1em\relax,
-    align=right,
-    noitemsep
-]
+\begin{description}[ labelwidth=\fnamewidth,labelsep=1em,  leftmargin=\dimexpr\fnamewidth+1em\relax,align=right, noitemsep]
     \item[nationalsubjectcategories.tex] A \LaTeX{} file similar to that shown above.
     \item[comparison\_report.txt] A textual report file of the output produced by \linebreak[4]\fname{compare\_hsv\_with\_swepub\_classify.py}.
     \item[summary.md] A summary in Markdown format (this is shown by GitHub as the result of the workflow)
@@ -913,12 +916,12 @@ Next use the new workflow \enquote{Generate SDG Suggestions} (realized in the \g
     \item[summary.md] A summary in Markdown format (this is shown by GitHub as the result of the workflow)
 \end{description}
 
-\Cref{lst:sdgForTemplateJSON} and \Cref{fig:actualSDGMarkdown} shows the results when using the \fname{fordiva.json} from the template. As the title, subtitle, keywords, and abstract are only for illustration and not an actual thesis, the suggested \glspl{SDG} subject codes are rather nonsensical. Clicking on the file link shown at the bottom of \Cref{fig:actualSDGMarkdown} will download the file \fname{sdg-suggestions.zip}. Note that the program utilizes the English and Swedish titles, keywords, and abstracts (if they are available in the \fname{artifacts/fordiva.json} file) together with a number of methods to try to identify relevant \glspl{SDG}.
+\Cref{lst:sdgForTemplateJSON} and \Cref{fig:actualSDGMarkdown} show the results when using the \fname{fordiva.json} from the template. As the title, subtitle, keywords, and abstract are only for illustration and not an actual thesis, the suggested \glspl{SDG} subject codes are rather nonsensical. Clicking on the file link shown at the bottom of \Cref{fig:actualSDGMarkdown} will download the file \fname{sdg-suggestions.zip}. Note that the program utilizes the English and Swedish titles, keywords, and abstracts (if they are available in the \fname{artifacts/fordiva.json} file) together with a number of methods to try to identify relevant \glspl{SDG}.
 
 \Needspace*{20\baselineskip}
 \begin{lstlisting}[language=Markdown, escapechar=|, breaklines=true,
     postbreak=\usebox{\lstbreakbox}, basicstyle=\footnotesize,
-    caption={Example of sdgs.tex produced from fordiva.json from the template}, label=lst:sdgForTemplateJSON]
+    caption={Example of sdgs.tex produced from fordiva.json from the template. Note the suggestion of \textbackslash SDGs\{1\} is just illustrative in this example.}, label=lst:sdgForTemplateJSON]
 % Suggested UN Sustainable Development Goals (review and copy desired SDG numbers into custom_configuration.tex)
 % Generated as comments only; custom_configuration.tex remains the single source of truth.
 %
@@ -949,6 +952,16 @@ Next use the new workflow \enquote{Generate SDG Suggestions} (realized in the \g
   \label{fig:actualSDGMarkdown}
 \end{figure}
 
+Using file based triggering it is possible to have the two workflows run automatically when a new \fname{fordiva.json} is generate, but this is left for future work.
+
+\clearpage
+\section{Use of AI}
+\label{sec:UseofAI}
+
+Google's Gemini was used\footnote{Via my own personal subscription.} throughout this study to assist in drafting, revising, and critiquing the document drafts as well as helping to draft and refine the Python and \gls{YAML} code. The author reviewed and verified all code modifications and textual revisions.
+
+The two companion reports~\cite{maguire2026_observations_sdgs,maguire2026_observations_ssif} describe the use of \gls{AI} for \glspl{SDG} and \gls{SSIF} codes.
+
 \clearpage
 \section{Limitations}
 \label{sec:limitations}
@@ -957,7 +970,7 @@ Several methodological, workflow, and corpus limitations bound the interpretatio
 \begin{enumerate}
   \item \textbf{Reference labels and single-candidate benchmarks:} Author-assigned \glspl{SDG} and \gls{SSIF} codes in \gls{DiVA} reflect human assignment practices rather than an infallible or exhaustive ground truth, and OSDG-CD evaluates a single candidate \gls{SDG} rather than full multi-label sets (with \gls{SDG}~17 having \num{0} entries in \texttt{v2024-04-01}).
 
-  \item \textbf{Institutional concentration and register mismatch:} Because \gls{KTH} third-cycle theses are concentrated in engineering and natural/applied sciences --- especially \gls{EECS} --- and differ in register from policy-oriented OSDG-CD texts (notably on \gls{SDG}~9), results reflect a technical university profile and may not transfer directly to broader institutions.
+  \item \textbf{Institutional concentration and register mismatch:} Because \gls{KTH} third-cycle theses are concentrated in engineering and natural/applied sciences --- especially \gls{EECS} --- and differ in content from policy-oriented OSDG-CD texts (notably on \gls{SDG}~9), results reflect a technical university profile and may \textit{not} transfer directly to broader institutions.
 
   \item \textbf{Taxonomy revisions over time:} Periodic updates to \gls{SSIF} (\eg the \gls{SSIF} 2025 revision) mean historical comparisons may not capture new or split categories, requiring ongoing recalibration against current cohorts.
 
@@ -965,31 +978,23 @@ Several methodological, workflow, and corpus limitations bound the interpretatio
 
   \item \textbf{Limited end-to-end repository evidence:} While prior bibliometric studies quantify how classifier choice alters aggregate counts/rankings, empirical studies directly measuring how editable pre-fills change author time-on-task versus passive rubber-stamping in institutional repositories remain limited.
 
-  \item \textbf{Tooling prerequisite: Using the GitHub workflows requires connecting Overleaf to GitHub, while running the scripts locally requires a Python environment.} Therefore, the author is assumed to be comfortable using GitHub \textit{or} Python. Note that the use of \enquote{\textit{or}} is intentional as one can use the GitHub workflows without knowing Python \textit{or} one can directly use the Python scripts.
+  \item \textbf{Tooling prerequisite: Using the GitHub workflows requires connecting Overleaf to GitHub, while running the scripts locally requires a Python environment.} Therefore, the author is assumed to be comfortable using GitHub \textit{or} Python, as one can use the GitHub workflows without knowing Python \textit{or} one can directly use the Python scripts. The automation is currently only in my testing version of the third-cycle thesis template (\url{https://github.com/gqmaguirejr/KTH-3rd-cycle-template-restructured--testing/}).
 \end{enumerate}
 
-\textbf{NB:} The automation is currently only in my testing version of the third-cycle thesis template (\url{https://github.com/gqmaguirejr/KTH-3rd-cycle-template-restructured--testing/}).
+
 
 \clearpage
 
 \section{Conclusions}
 \label{sec:Conclusions}
 
-Beyond metadata quality, requiring authors to assign \glspl{SDG} and \gls{SSIF} categories serves an important pedagogical purpose: it prompts doctoral candidates to reflect explicitly on the societal and sustainability implications of their work and on the research fields to which their thesis contributes, in keeping with legal directives governing higher education and research. In practice, however, many authors and supervisors treat these fields as a purely administrative box-checking exercise during repository submission, often copying outdated categories from earlier theses or defaulting to generic \texttt{xxx99} (\enquote{Other}) classifications. Well-calibrated, editable suggestions placed inside the thesis workflow can counter this superficial compliance --- not by replacing author judgment, but by surfacing concrete disciplinary and sustainability candidates early enough to stimulate substantive discussion between author and supervisor while avoiding uncritical rubber-stamping.
+The title asks \enquote{Is this worthwhile?}, and the evidence answers \enquote{Yes} --- provided automated outputs are surfaced as \emph{editable, confidence-gated suggestions} rather than blind insertions or an unassisted lookup from scratch. Beyond repository metadata quality, assigning \glspl{SDG} and \gls{SSIF} categories prompts doctoral candidates to reflect on the societal relevance and disciplinary positioning of their work in line with higher-education directives. Placing calibrated suggestions inside the drafting workflow counters superficial \enquote{box-checking} (such as copying outdated thesis codes or defaulting to generic \texttt{xxx99} categories) by giving authors and supervisors concrete starting points to discuss while preserving \fname{custom\_configuration.tex} as the human-verified source of truth.
 
-\textbf{To answer Question 1 (Author benefit):} Due to \textit{infrequent / once-per-degree-cycle lookup} by authors (versus frequent users) and \textit{periodic \gls{SSIF} taxonomy revisions} (such as the \gls{SSIF} 2025 revision), \Cref{sec:timeEstimates} estimated several to about \num{15}--\num{30}+ minutes per classification scheme, with a reduction to \textbf{\num{30}~seconds to a few minutes} to verify pre-filled items, delete unwanted ones (low effort, $\overline{\text{Del}}$), and look up only missed items ($\overline{\text{Add}}$) --- provided the author actually inspects them rather than rubber-stamping.
+\textbf{Question 1 (Author benefit):} Because doctoral authors classify a thesis once per thesis and face periodic taxonomy updates such as \gls{SSIF} 2025, unassisted lookup typically takes \num{15}--\num{30}+ minutes per scheme (\Cref{sec:timeEstimates}). Pre-populating editable suggestions via the GitHub workflows (\Cref{sec:providingSuggestions}) reduces expected manual edits for \gls{SSIF} codes and cuts manual \gls{SDG} additions to \num{0.50} per thesis with the dual-language lexical classifier, compressing the time spent to roughly \num{30}~seconds to a few minutes when authors actively verify the proposed suggestions.
 
-While auto-insertion is not completely reliable, automated suggestions can be made. Two GitHub workflows have been introduced to help authors, but use of them requires that the author consider the suggestions that are made and decide which, if any, of these suggestions are relevant and then manually insert them into their \fname{custom\_configuration.tex} file.
+\textbf{Question 2 (Downstream benefit):} Classifier precision--recall trade-offs directly shape institutional \gls{SDG} profiles, rankings, and search completeness~\cite{armitage_mapping_2020,wulff_using_2024}, while metadata quality governs discovery, evaluation, and maintenance costs~\cite{al-hakim_metadata_2007}. Crucially, pushing automated accuracy from roughly \qty{70}{\percent} toward \qty{95}{\percent}\textsuperscript{+} yields diminishing marginal returns on interdisciplinary and boundary cases compared with eliminating gross omissions. To mitigate automation bias (errors of commission and omission from passive acceptance)~\cite{goddard_automation_2012}, suggestions should display confidence scores and lexical evidence as advisory options rather than defaults, reinforced by supervisor check-ins and research-methodology training rather than standalone instructions.
 
-\textbf{To answer Question 2 (Downstream benefit):}
-\citeauthor{armitage_mapping_2020}~\cite{armitage_mapping_2020} and \citeauthor{wulff_using_2024}~\cite{wulff_using_2024} show that precision/recall trade-offs do not merely change table cells --- they alter institutional \gls{SDG} profiles, rankings, and discovery completeness versus precision.
-
-\citeauthor{goddard_automation_2012}~\cite{goddard_automation_2012} examine (via a systematic literature review) automation bias (in this report, referred to as passive acceptance of suggestions, \ie \enquote{box-checking}) in errors of \textit{commission} and \textit{omission} in the context of clinical decision support systems (CDSS). They identify some mitigators of automation bias, including training, user accountability, and a supportive working culture, as well as including confidence levels in the output and providing information versus recommendations. While some suggestions may include confidence information, in the context of assigning \glspl{SDG} and \gls{SSIF} categories, dedicated training seems unlikely unless included in courses on research methodology. Having a supportive working culture depends upon the recommendations in \Cref{rec:clarifyDegreeRequirements,rec:QCtheFields,rec:TakeResponsibility}.
-
-Furthermore, the literature does not provide a direct monetary valuation of \gls{SDG} or \gls{SSIF} accuracy for a university such as \gls{KTH}, instead linking metadata quality to discovery, evaluation, and maintenance costs (also stating that information quality assessments are contextual, intrinsic, and reputational)~\cite{al-hakim_metadata_2007}. Crucially, pushing accuracy from roughly \qty{70}{\percent} toward \qty{95}{\percent} exhibits diminishing marginal returns: resolving ambiguous boundary cases and interdisciplinary theses requires disproportionately greater effort while yielding smaller practical gains than eliminating gross omissions or uncritical \texttt{xxx99} box-checking.
-
-\textbf{To answer Question 3 (Institutional responsibility):}
-As noted in \Cref{rec:clarifyDegreeRequirements,rec:QCtheFields,rec:TakeResponsibility}, there is a need to tie institutional governance, quality-control/auditing, training/guidance, and degree objectives together in order to clarify what the university/repository is responsible for versus what rests on authors, supervisors, and committees.
+\textbf{Question 3 (Institutional responsibility):} Realizing these gains requires linking tooling, repository auditing, and academic governance (\Cref{rec:TakeResponsibility,rec:QCtheFields,rec:clarifyDegreeRequirements}) --- clarifying what the university and library verify through automated checks versus what rests on authors, supervisors, and grading committees.
 
 \clearpage
 \section{Recommendations}
@@ -1004,7 +1009,7 @@ This section presents recommendations based on observations from this study to i
 Review suggested \glspl{SDG} and \gls{SSIF} categories as your thesis progresses rather than waiting until \gls{DiVA} submission. Early engagement supports reflection on Swedish higher-education legal directives (such as the Higher Education Act / \foreignlanguage{swedish}{Högskolelagen} sustainability mandate and degree objectives) and clarifies how your work connects to relevant \glspl{SDG} and \gls{SSIF} fields.
 \medskip
 
-\textbf{Surfacing blind spots:} Surfacing ranked suggestions during writing rather than at final upload prompts a practical check with your supervisor: \enquote{Why did the tool suggest these goals or fields—or miss ours?}
+\textbf{Surfacing blind spots:} Surfacing ranked suggestions during writing rather than at final upload prompts a practical check with your supervisor: \enquote{Why did the tool suggest these goals or fields --- or miss ours?}
 \medskip
 
 Revisit these questions with your supervisors both at the start of your project and as it develops.
@@ -1015,7 +1020,7 @@ Treat \gls{SDG} and \gls{SSIF} selection as substantive reflection rather than \
 
 \begin{recommendation}[Aim for pragmatic identification]
 \label{rec:pragmaticIdentification}
-Pushing accuracy from roughly \qty{70}{\percent} toward \qty{95}{\percent} demands far more effort for smaller gains, often involving ambiguous boundaries, interdisciplinary topics, subtle sustainability links, and evolving \gls{SSIF} revisions. Prioritize the core \glspl{SDG} and \gls{SSIF} categories that clearly fit your thesis instead of laboring over edge cases.
+Pushing accuracy from roughly \qty{70}{\percent} toward \qty{95}{\percent}\textsuperscript{+} demands far more effort for smaller gains, often involving ambiguous boundaries, interdisciplinary topics, subtle sustainability links, and evolving \gls{SSIF} revisions. Prioritize the core \glspl{SDG} and \gls{SSIF} categories that clearly fit your thesis instead of laboring over edge cases.
 \end{recommendation}
 \begin{takeaway}
 Focus on helping readers find relevant work without agonizing over edge cases or defaulting to \texttt{xxx99} \enquote{box-checking}.
@@ -1045,10 +1050,13 @@ Verify that authors address degree-related reflection objectives rather than tre
 \begin{recommendation}[Lower author effort and improve suggestion accuracy]
 \label{rec:constantImprovement}
 In 2025, \num{3510} theses (\num{3186} first- and second-cycle theses and \num{324} third-cycle theses) needed \gls{SDG} and \gls{SSIF} classifications, making an efficient selection workflow a high priority.
+\medskip
+
+Tool developers should add gating of 5-digit \gls{SSIF} codes on 3-digit parents, apply goal-specific \gls{SDG} hit thresholds, and identify matched lexical terms and report confidence scores.
 \end{recommendation}
 
 \begin{takeaway}
-Focus on practical effectiveness for authors. Tool developers should add gating of 5-digit \gls{SSIF} codes on 3-digit parents, applying goal-specific \gls{SDG} hit thresholds, and identify matched lexical terms and report confidence scores.
+Focus on practical effectiveness for authors. 
 \end{takeaway}
 
 \subsection{For Libraries, Repositories, and Production Infrastructure}
@@ -1097,12 +1105,13 @@ Clearly and consistently communicate the importance of these to the achievement 
 \appendix
 \section{AAAA}
 \label{appendix:AAAA}
+\end{comment}
 
 
 
 \clearpage
 \section{Notes}
 \label{sec:notes}
-\end{comment}
+Note that PDF tagging is currently \textbf{disabled} due to the lack of support for \texttt{lstlisting}.
 
 \end{document}

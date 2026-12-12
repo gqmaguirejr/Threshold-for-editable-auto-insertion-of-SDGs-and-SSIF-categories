@@ -4,8 +4,11 @@
 
 \usepackage{relsize}
 \usepackage[locale=US]{siunitx}
-\usepackage{enumitem}
 \usepackage{calc}
+\usepackage{enumitem}
+% Ensure description lists set labelindent=0pt so leftmargin=! computes cleanly
+%\setlist[description]{labelindent=0pt}
+
 
 \RequirePackage{xcolor}
 \usepackage{booktabs}
@@ -32,4 +35,6 @@
 
 \usepackage{longtable}  % For multipage tables
 \usepackage{lscape}     % For landscape pages
+
+\usepackage[datesep=-]{datetime2} % Use ISO 8601 date format
 
