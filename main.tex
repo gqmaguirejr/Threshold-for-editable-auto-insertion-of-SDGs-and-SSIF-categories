@@ -1112,6 +1112,8 @@ Clearly and consistently communicate the importance of these to the achievement 
 \clearpage
 \section{Notes}
 \label{sec:notes}
-Note that PDF tagging is currently \textbf{disabled} due to the lack of support for \texttt{lstlisting}.
+PDF tagging is currently \textbf{disabled} due to the lack of support for \texttt{lstlisting}.
+
+\fname{compare\_hsv\_with\_swepub\_classify.py} gives preference to English keywords and abstracts (if both languages are present). This is because both sources have weak Swedish support for \gls{SSIF} categories; hence, it reduces the number of weak suggestions and subsequent deletions that an author might need to consider and make. In contrast, when considering \glspl{SDG}, the classifier directly provides dual-language support. The dual-language \gls{SDG} classifier (silently) ignores the default strings used in the template.
 
 \end{document}
